@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleName</key>
+    <string>Nido</string>
+    <key>CFBundleDisplayName</key>
+    <string>Nido</string>
+    <key>CFBundleIdentifier</key>
+    <string>app.nido.notch</string>
+    <key>CFBundleExecutable</key>
+    <string>NidoNotch</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleIconFile</key>
+    <string>Nido</string>
+    <key>CFBundleShortVersionString</key>
+    <string>0.9.81</string>
+    <key>CFBundleVersion</key>
+    <string>1</string>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>es</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>14.0</string>
+    <key>LSUIElement</key>
+    <true/>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>ATSApplicationFontsPath</key>
+    <string>Fonts</string>
+    <key>NSRemindersFullAccessUsageDescription</key>
+    <string>Nido enseña y marca tus Recordatorios en el notch, y avisa cuando toca uno.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Para las notas de voz: Nido escucha solo mientras la orb está encendida.</string>
+    <key>NSSpeechRecognitionUsageDescription</key>
+    <string>Nido pasa tus notas de voz a texto para guardarlas y ordenarlas.</string>
+    <key>NSAppleEventsUsageDescription</key>
+    <string>Nido guarda tus notas en Notas de Apple (carpeta «Nido»).</string>
+    <key>NSCameraUsageDescription</key>
+    <string>El espejo de Nido usa la cámara para que te veas antes de una reunión. No graba nada.</string>
+    <key>NSDownloadsFolderUsageDescription</key>
+    <string>Nido mira la carpeta Descargas para avisarte en el notch cuando te llega algo por AirDrop.</string>
+    <key>NSCalendarsFullAccessUsageDescription</key>
+    <string>Nido enseña tus eventos de hoy en el notch.</string>
+</dict>
+</plist>
