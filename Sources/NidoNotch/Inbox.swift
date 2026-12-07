@@ -75,7 +75,7 @@ final class Inbox {
         case "stop_focus":
             store.focus.reset()
         case "keep_awake":
-            let hours = (cmd["hours"] as? Double) ?? 2
+            let hours = min(24, (cmd["hours"] as? Double) ?? 2)   // at most a day
             if hours <= 0 { store.awake.turnOff() } else { store.awake.turnOn(for: hours * 3600) }
         default:
             break

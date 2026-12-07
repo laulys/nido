@@ -129,7 +129,7 @@ Tres tarjetas para dejar Nido a tu gusto:
 
 ## Privacidad
 
-Nido no envía nada fuera de tu Mac. El dictado, la lectura de textos y la ordenación se hacen en el propio Mac. macOS te pedirá permiso para lo que uses:
+Nido no envía nada fuera de tu Mac. El dictado, la lectura de textos y la ordenación se hacen en el propio Mac: si el dictado en español no está instalado en el Mac, Nido no escucha y te dice cómo activarlo (Ajustes del Sistema › Teclado › Dictado), en vez de mandar tu voz a un servidor. macOS te pedirá permiso para lo que uses:
 
 | Permiso | Para qué |
 |---|---|
@@ -141,6 +141,10 @@ Nido no envía nada fuera de tu Mac. El dictado, la lectura de textos y la orden
 | Descargas | Avisarte de lo que llega por AirDrop |
 
 Tus datos se guardan en `~/Library/Application Support/Nido Notch/`.
+
+Nido no guarda ningún registro de lo que haces. Solo para buscar fallos puedes activar uno (`nido.log`, en esa misma carpeta) con `defaults write app.nido.notch nido.debug -bool true`. Puede incluir lo que dictas y los nombres de tus tareas, así que apágalo al terminar con `-bool false`: al abrir Nido con el registro apagado, se borra.
+
+**Despierto** necesita tu contraseña una vez: instala un permiso que solo deja activar o desactivar el «no dormir» (`pmset disablesleep`), nada más.
 
 ## Instalarlo
 
@@ -159,6 +163,21 @@ Nido aparece en el notch, sin icono en el Dock. Opciones del script:
 - `scripts/build-app.sh --install`: compila, copia a `~/Applications` y abre.
 
 Para salir: Personalizar › Salir de Nido.
+
+### Desinstalarlo
+
+1. Sal de Nido (Personalizar › Salir de Nido) y borra `Nido.app`.
+2. Si usaste Despierto, quita su permiso y deja que el Mac vuelva a dormir:
+
+```bash
+sudo rm -f /etc/sudoers.d/despierto
+```
+
+```bash
+sudo pmset -a disablesleep 0
+```
+
+3. Si quieres borrar también tus datos: `~/Library/Application Support/Nido Notch/`.
 
 ### Usarlo con Claude Code
 

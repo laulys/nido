@@ -18,6 +18,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         Theme.registerFonts()
+        Diag.clearIfOff()
         if MainActor.assumeIsolated({ Snapshot.runIfRequested() }) { NSApp.terminate(nil); return }
         // `NidoNotch --drop-test`: checks what a drop of each kind is read as.
         if CommandLine.arguments.contains("--drop-test") {

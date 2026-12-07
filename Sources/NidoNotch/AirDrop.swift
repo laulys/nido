@@ -1,3 +1,4 @@
+import UniformTypeIdentifiers
 import AppKit
 import Combine
 
@@ -45,12 +46,24 @@ final class AirDropWatcher: ObservableObject {
         Diag.log("AirDrop: vigilando Descargas")
     }
 
-    /// Clicking the notch: one file opens, several are shown in Finder.
+    /// Clicking the notch: one file opens, several are shown in Finder. An app, a script or an
+    /// installer is only shown, never opened: running it is for you to decide in Finder.
     func openReceived() {
         guard case .received(let urls) = state else { return }
-        if urls.count == 1 { NSWorkspace.shared.open(urls[0]) }
+        if urls.count == 1, !Self.runsCode(urls[0]) { NSWorkspace.shared.open(urls[0]) }
         else { NSWorkspace.shared.activateFileViewerSelecting(urls) }
         dismiss()
+    }
+
+    static func runsCode(_ url: URL) -> Bool {
+        let type = (try? url.resourceValues(forKeys: [.contentTypeKey]))?.contentType
+            ?? UTType(filenameExtension: url.pathExtension)
+        let risky: [UTType] = [.application, .applicationBundle, .executable, .script, .shellScript,
+                               .unixExecutable, .package, .bundle, .pluginBundle]
+        if let type, risky.contains(where: { type.conforms(to: $0) }) { return true }
+        let ext = url.pathExtension.lowercased()
+        return ["app", "command", "tool", "sh", "zsh", "pkg", "mpkg", "terminal", "workflow",
+                "scpt", "scptd", "applescript", "jar", "py", "rb", "pl"].contains(ext)
     }
 
     func dismiss() {

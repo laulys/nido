@@ -2,7 +2,7 @@ import AVFoundation
 import Foundation
 import Speech
 
-/// Voice notes: listens, writes down what you say (on the Mac when it can),
+/// Voice notes: listens, writes down what you say (always on the Mac: the audio never leaves it),
 /// and hands the text to the nest, which files it like anything else.
 final class VoiceNotes: ObservableObject {
     enum State: Equatable { case idle, listening, saving, denied }
@@ -48,10 +48,17 @@ final class VoiceNotes: ObservableObject {
 
     private func begin() {
         guard let recognizer, recognizer.isAvailable else { state = .denied; return }
+        // Only on the Mac. Without the Spanish dictation model installed, macOS would send the
+        // audio to Apple's servers, so Nido does not listen and says how to get the model.
+        guard recognizer.supportsOnDeviceRecognition else {
+            lastMessage = "Para dictar sin enviar nada fuera del Mac, activa Dictado en español en Ajustes del Sistema › Teclado y vuelve a probar."
+            state = .idle
+            return
+        }
         transcript = ""
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.shouldReportPartialResults = true
-        if recognizer.supportsOnDeviceRecognition { request.requiresOnDeviceRecognition = true }
+        request.requiresOnDeviceRecognition = true
         request.addsPunctuation = true
         self.request = request
 

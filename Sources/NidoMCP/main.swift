@@ -66,7 +66,7 @@ let tools: [Tool] = [
          properties: [:], required: []),
     Tool(name: "nido_keep_awake",
          description: "Mantiene el Mac despierto (no se apaga la pantalla ni se duerme) durante unas horas. Útil mientras Claude trabaja en algo largo. 0 lo apaga.",
-         properties: ["hours": ["type": "number", "description": "Horas. 0 para dejar que el Mac se duerma."]],
+         properties: ["hours": ["type": "number", "description": "Horas, hasta 24. 0 para dejar que el Mac se duerma."]],
          required: ["hours"]),
 ]
 
@@ -120,6 +120,7 @@ func describeState() -> String {
 }
 
 func call(_ name: String, _ args: [String: Any]) throws -> String {
+    guard tools.contains(where: { $0.name == name }) else { throw ToolError.unknown(name) }
     ensureAppRunning()
     switch name {
     case "nido_add_task":
@@ -167,7 +168,8 @@ func call(_ name: String, _ args: [String: Any]) throws -> String {
         try send(["action": "stop_focus"])
         return "Foco parado."
     case "nido_keep_awake":
-        let hours = (args["hours"] as? Double) ?? 2
+        // At most a day: a forgotten «stay awake» must not keep the Mac up for good.
+        let hours = min(24, max(0, (args["hours"] as? Double) ?? 2))
         try send(["action": "keep_awake", "hours": hours])
         return hours <= 0 ? "El Mac ya puede dormirse." : "El Mac se queda despierto \(hours) h."
     default:

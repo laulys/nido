@@ -1,14 +1,25 @@
 import Foundation
 
-/// A small plain-text log in Nido's folder (`nido.log`), readable without Console's privacy
-/// redaction. It keeps itself small: past 1 MB the older half is dropped.
+/// A small plain-text log in Nido's folder (`nido.log`), for finding bugs. It can hold what you
+/// dictate and the names of your tasks and events, so it is off unless you turn it on with
+/// `defaults write app.nido.notch nido.debug -bool true` (and off again with `-bool false`).
+/// It keeps itself small: past 1 MB the older half is dropped.
 enum Diag {
     private static let stamp = ISO8601DateFormatter()
     private static let limit = 1_000_000
 
+    static var isOn: Bool { UserDefaults.standard.bool(forKey: "nido.debug") }
+    private static var file: URL { NidoStore.folder.appendingPathComponent("nido.log") }
+
+    /// At launch: with the log off, a log left from before is deleted.
+    static func clearIfOff() {
+        if !isOn { try? FileManager.default.removeItem(at: file) }
+    }
+
     static func log(_ message: String) {
+        guard isOn else { return }
         let line = "\(stamp.string(from: Date())) \(message)\n"
-        let url = NidoStore.folder.appendingPathComponent("nido.log")
+        let url = file
         if let handle = try? FileHandle(forWritingTo: url) {
             let size = (try? handle.seekToEnd()) ?? 0
             handle.write(line.data(using: .utf8)!)
