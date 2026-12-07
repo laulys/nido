@@ -71,9 +71,7 @@ Entiende hoy, mañana, pasado mañana, los días de la semana, «el 12 de enero�
 
 ## Espejo: mírate antes de una reunión
 
-<img src="docs/espejo.gif" width="760" alt="El espejo de Nido: la cámara en espejo con el zoom 1,0× y la rueda debajo">
-
-<sub>Grabación real.</sub>
+<img src="docs/espejo.gif" width="760" alt="El espejo de Nido: se abre la cámara en espejo, la rueda sube el zoom a 2,0×, la imagen se mueve con «Volver a centrar» y un toque en la burbuja la devuelve a 1,0×">
 
 El botón del espejo abre la cámara, en espejo, como un espejo de bolsillo:
 - zoom de 1× a 3× con una rueda como la de la cámara del iPhone, o pellizcando en el trackpad;
