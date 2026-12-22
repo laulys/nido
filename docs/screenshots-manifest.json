@@ -324,9 +324,16 @@
       "file": "notch-closed@2x.png",
       "width": 658,
       "height": 64,
-      "bytes": 5954,
-      "sha256": "d25663db4933022a2a3d17180fe4ad30bafa230ba9fc6643b90f0f30136c7a9c",
-      "editorial": true
+      "bytes": 5934,
+      "sha256": "c612d18161767aea24ca94cdaf14dfab929ffe1541585bdbbd2339c996e7ed39",
+      "editorial": true,
+      "captureUpdate": {
+        "reason": "Smooth the shared native character outline and mouth",
+        "sourceBase": "f2b0c1d821738b58d79e88c94f379bedcc25397d",
+        "characterSource": "Sources/NidoNotch/Views/BirdEyes.swift",
+        "characterSourceSHA256": "677c8525999f7d6bb53c4344b9cb84a94f60683cae94b76a82340607dd3e257d",
+        "renderer": "Existing --design-preview native renderer, fictional content"
+      }
     }
   ],
   "scope": "Native offscreen views with fictional content. Not a recording of live interactions or user testing."

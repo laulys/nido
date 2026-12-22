@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Resources/Icon/nido-1024.png" width="120" alt="Icono de Nido: el muñequito del notch, blanco roto y granulado sobre carbón">
+  <img src="Resources/Icon/nido-1024.png?v=smooth-2" width="120" alt="Icono de Nido: el muñequito del notch, blanco roto y granulado sobre carbón">
 </p>
 
 <h1 align="center">Nido</h1>

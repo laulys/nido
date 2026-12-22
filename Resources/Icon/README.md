@@ -1,6 +1,6 @@
 # Icono de Nido
 
-El icono usa el mismo `BirdIcon` que dibuja el muñequito del notch: silueta continua, cara en carbón y cuerpo blanco roto con su grano fino. El fondo usa `Theme.ink` (`#2C302B`) y el personaje `Theme.textInverse` (`#E2E5DB`).
+El icono usa el mismo `BirdIcon` que dibuja el muñequito del notch: silueta continua, cara en carbón y cuerpo blanco roto con su grano fino. Las curvas comparten tangente en sus uniones y la punta y la boca tienen un remate suave. El fondo usa `Theme.ink` (`#2C302B`) y el personaje `Theme.textInverse` (`#E2E5DB`).
 
 - `nido-1024.png`: icono con margen y esquinas transparentes, utilizado en el README.
 - `nido-1024-fullbleed.png`: versión cuadrada sin margen exterior.

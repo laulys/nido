@@ -102,13 +102,16 @@ private struct NidoBird: View {
 private struct NidoBirdShape: Shape {
     func path(in r: CGRect) -> Path {
         var p = Path()
-        p.move(to: CGPoint(x: 6, y: 21))
-        p.addCurve(to: CGPoint(x: 17, y: 7), control1: CGPoint(x: 5, y: 12), control2: CGPoint(x: 9, y: 7))
-        p.addCurve(to: CGPoint(x: 27, y: 11), control1: CGPoint(x: 22, y: 7), control2: CGPoint(x: 23, y: 11))
-        p.addCurve(to: CGPoint(x: 36, y: 3), control1: CGPoint(x: 33, y: 12), control2: CGPoint(x: 36, y: 8))
-        p.addCurve(to: CGPoint(x: 42, y: 22), control1: CGPoint(x: 40, y: 8), control2: CGPoint(x: 43, y: 14))
-        p.addCurve(to: CGPoint(x: 25, y: 38), control1: CGPoint(x: 42, y: 33), control2: CGPoint(x: 36, y: 38))
-        p.addCurve(to: CGPoint(x: 6, y: 21), control1: CGPoint(x: 12, y: 38), control2: CGPoint(x: 4, y: 32))
+        // Matching handles at every join keep the silhouette smooth at icon scale.
+        // The short crest segment rounds the tip without losing its upward gesture.
+        p.move(to: CGPoint(x: 6, y: 22))
+        p.addCurve(to: CGPoint(x: 17, y: 7.2), control1: CGPoint(x: 6, y: 12.5), control2: CGPoint(x: 11, y: 7.2))
+        p.addCurve(to: CGPoint(x: 27, y: 11), control1: CGPoint(x: 23, y: 7.2), control2: CGPoint(x: 23.5, y: 11))
+        p.addCurve(to: CGPoint(x: 35.55, y: 4.7), control1: CGPoint(x: 30.5, y: 11), control2: CGPoint(x: 35.15, y: 6.4))
+        p.addCurve(to: CGPoint(x: 37.15, y: 4.35), control1: CGPoint(x: 35.95, y: 3), control2: CGPoint(x: 36.5, y: 3.5))
+        p.addCurve(to: CGPoint(x: 42, y: 22), control1: CGPoint(x: 37.8, y: 5.2), control2: CGPoint(x: 42, y: 14))
+        p.addCurve(to: CGPoint(x: 25, y: 38), control1: CGPoint(x: 42, y: 30), control2: CGPoint(x: 35.5, y: 38))
+        p.addCurve(to: CGPoint(x: 6, y: 22), control1: CGPoint(x: 14.5, y: 38), control2: CGPoint(x: 6, y: 31.5))
         p.closeSubpath()
         return p.applying(CGAffineTransform(scaleX: r.width / 48, y: r.height / 40))
             .applying(CGAffineTransform(translationX: r.minX, y: r.minY))
@@ -136,15 +139,25 @@ private struct NidoBirdBeak: Shape {
         let amount = max(0, min(1, open))
         let top = r.minY + r.height * (0.25 - 0.25 * amount)
         let bottom = r.minY + r.height * (0.7 + 0.25 * amount)
-        let side = top + (bottom - top) * 0.42 * amount
+        let depth = bottom - top
+        let side = top + depth * max(0.12, 0.42 * amount)
         let left = r.minX + r.width * 0.08
         let right = r.maxX - r.width * 0.08
+        let width = right - left
         var p = Path()
         p.move(to: CGPoint(x: r.midX, y: top))
-        p.addQuadCurve(to: CGPoint(x: right, y: side), control: CGPoint(x: right, y: top))
-        p.addQuadCurve(to: CGPoint(x: r.midX, y: bottom), control: CGPoint(x: right, y: bottom - r.height * 0.12))
-        p.addQuadCurve(to: CGPoint(x: left, y: side), control: CGPoint(x: left, y: bottom - r.height * 0.12))
-        p.addQuadCurve(to: CGPoint(x: r.midX, y: top), control: CGPoint(x: left, y: top))
+        p.addCurve(to: CGPoint(x: right, y: side),
+                   control1: CGPoint(x: r.midX + width * 0.28, y: top),
+                   control2: CGPoint(x: right, y: top))
+        p.addCurve(to: CGPoint(x: r.midX, y: bottom),
+                   control1: CGPoint(x: right, y: side + depth * 0.5),
+                   control2: CGPoint(x: r.midX + width * 0.24, y: bottom))
+        p.addCurve(to: CGPoint(x: left, y: side),
+                   control1: CGPoint(x: r.midX - width * 0.24, y: bottom),
+                   control2: CGPoint(x: left, y: side + depth * 0.5))
+        p.addCurve(to: CGPoint(x: r.midX, y: top),
+                   control1: CGPoint(x: left, y: top),
+                   control2: CGPoint(x: r.midX - width * 0.28, y: top))
         p.closeSubpath()
         return p
     }
