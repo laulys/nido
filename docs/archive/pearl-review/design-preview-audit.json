@@ -1,0 +1,125 @@
+{
+  "build": "scripts/build-app.sh passed (without --open or --install)",
+  "package": "build/Nido.app",
+  "signature": {
+    "kind": "local ad-hoc signature",
+    "staging": {
+      "path": "~/Library/Caches/NidoBuild/Nido.app",
+      "exitCode": 0,
+      "stderr": ""
+    },
+    "archiveExtracted": {
+      "path": "<temporary-directory>/Nido.app",
+      "exitCode": 0,
+      "stderr": ""
+    },
+    "workspaceBundle": {
+      "path": "build/Nido.app",
+      "exitCode": 1,
+      "stderr": "build/Nido.app: resource fork, Finder information, or similar detritus not allowed"
+    },
+    "limitation": "File Provider reattaches FinderInfo to the bundle in Documents after cleanup. The staged bundle and ZIP extracted outside Documents pass strict verification."
+  },
+  "command": "build/Nido.app/Contents/MacOS/NidoNotch --design-preview docs",
+  "sourceDate": "2026-10-22T09:41:00+02:00",
+  "renderer": "NSHostingView in an unshown noninteractive window",
+  "processes": [
+    {
+      "exitCode": 0,
+      "stderr": ""
+    },
+    {
+      "exitCode": 0,
+      "stderr": ""
+    }
+  ],
+  "checkedUserFiles": 19,
+  "userDataAndPreferencesUnchanged": true,
+  "changedUserFiles": [],
+  "images": [
+    {
+      "file": "notch-redesign.png",
+      "width": 1080,
+      "height": 384,
+      "expectedDimensions": true,
+      "identicalAcrossRuns": true
+    },
+    {
+      "file": "notch-redesign@2x.png",
+      "width": 2160,
+      "height": 768,
+      "expectedDimensions": true,
+      "identicalAcrossRuns": true
+    },
+    {
+      "file": "notch-root.png",
+      "width": 1096,
+      "height": 384,
+      "expectedDimensions": true,
+      "identicalAcrossRuns": true
+    },
+    {
+      "file": "notch-voice.png",
+      "width": 230,
+      "height": 300,
+      "expectedDimensions": true,
+      "identicalAcrossRuns": true
+    },
+    {
+      "file": "notch-voice-listening.png",
+      "width": 230,
+      "height": 300,
+      "expectedDimensions": true,
+      "identicalAcrossRuns": true
+    },
+    {
+      "file": "notch-review.png",
+      "width": 1080,
+      "height": 384,
+      "expectedDimensions": true,
+      "identicalAcrossRuns": true
+    },
+    {
+      "file": "notch-confirm.png",
+      "width": 420,
+      "height": 380,
+      "expectedDimensions": true,
+      "identicalAcrossRuns": true
+    },
+    {
+      "file": "notch-customize.png",
+      "width": 1080,
+      "height": 384,
+      "expectedDimensions": true,
+      "identicalAcrossRuns": true
+    },
+    {
+      "file": "notch-focus-edit.png",
+      "width": 1080,
+      "height": 384,
+      "expectedDimensions": true,
+      "identicalAcrossRuns": true
+    },
+    {
+      "file": "notch-calendar.png",
+      "width": 1080,
+      "height": 384,
+      "expectedDimensions": true,
+      "identicalAcrossRuns": true
+    },
+    {
+      "file": "notch-calendar-edit.png",
+      "width": 1080,
+      "height": 384,
+      "expectedDimensions": true,
+      "identicalAcrossRuns": true
+    }
+  ],
+  "repeatOutputDirectory": "<temporary-render-directory>",
+  "scope": "Render-only fixture process of packaged binary; no live app or interactive controller launched.",
+  "archive": {
+    "path": "build/Nido-Notch-redesign.zip",
+    "bytes": 3735546,
+    "sha256": "f0a52faba2ca386c8aa2c5828f035434265b9ea3f6be1b280f8c7d9ed37689e5"
+  }
+}

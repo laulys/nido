@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// «¿Lo apunto así?»: the voice note as a small paper note you can correct before it is saved.
+/// «¿Lo apunto así?»: review a voice note before it is saved.
 /// Change the name, the day and time, or whether it is a note or a calendar event.
 /// ↩ saves it, esc throws it away.
 struct ConfirmNote: View {
@@ -14,7 +14,7 @@ struct ConfirmNote: View {
     /// The days to choose from: today and the next three weeks (and the chosen day if it is later).
     private var days: [Date] {
         let cal = Calendar.current
-        let today = cal.startOfDay(for: Date())
+        let today = cal.startOfDay(for: DesignPreview.now)
         let chosen = cal.startOfDay(for: draft.date)
         let count = max(21, (cal.dateComponents([.day], from: today, to: chosen).day ?? 0) + 1)
         return (0..<count).compactMap { cal.date(byAdding: .day, value: $0, to: today) }
@@ -33,8 +33,8 @@ struct ConfirmNote: View {
 
     private func dayLabel(_ day: Date) -> String {
         let cal = Calendar.current
-        if cal.isDateInToday(day) { return "HOY" }
-        if cal.isDateInTomorrow(day) { return "MAÑ" }
+        if cal.isDate(day, inSameDayAs: DesignPreview.now) { return "HOY" }
+        if cal.isDate(day, inSameDayAs: cal.date(byAdding: .day, value: 1, to: DesignPreview.now) ?? DesignPreview.now) { return "MAÑ" }
         return day.formatted(.dateTime.weekday(.abbreviated).locale(es)).uppercased().replacingOccurrences(of: ".", with: "")
     }
 
@@ -44,16 +44,18 @@ struct ConfirmNote: View {
     }
 
     private func label(_ text: String) -> some View {
-        Text(text).font(Theme.dots(11)).foregroundStyle(Theme.textSecondary)
+        Text(text).font(Theme.text(11, .semibold)).foregroundStyle(Theme.textSecondary)
     }
 
-    private func roundButton(_ symbol: String, action: @escaping () -> Void) -> some View {
+    private func roundButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol).font(.system(size: 12, weight: .bold))
                 .frame(width: 24, height: 24)
-                .background(Circle().fill(Color.white.opacity(0.6)))
+                .background(Circle().fill(Theme.ink.opacity(0.06)))
         }
         .buttonStyle(.nido)
+        .help(label)
+        .accessibilityLabel(label)
     }
 
     var body: some View {
@@ -61,7 +63,8 @@ struct ConfirmNote: View {
             HStack(spacing: 8) {
                 Image(systemName: draft.kind == .event ? "calendar" : "note.text")
                     .font(.system(size: 13, weight: .semibold))
-                Text("¿LO APUNTO ASÍ?").font(Theme.dots(11))
+                Text("¿Lo apunto así?").font(Theme.text(14, .semibold))
+                    .fixedSize(horizontal: true, vertical: false)
                 Spacer()
                 // Nota / Calendario, in Nido's own capsule rather than the system accent colour.
                 HStack(spacing: 0) {
@@ -69,15 +72,17 @@ struct ConfirmNote: View {
                         Button { withAnimation(.easeOut(duration: 0.15)) { draft.kind = kind } } label: {
                             Text(kind.rawValue)
                                 .font(.system(size: 12, weight: .semibold))
-                                .foregroundStyle(draft.kind == kind ? Color.white : Theme.textSecondary)
+                                .fixedSize(horizontal: true, vertical: false)
+                                .foregroundStyle(draft.kind == kind ? Theme.textInverse : Theme.textSecondary)
                                 .padding(.horizontal, 10).frame(height: 24)
-                                .background(Capsule().fill(draft.kind == kind ? Theme.ink.opacity(0.9) : .clear))
+                                .background(Capsule().fill(draft.kind == kind ? Theme.ink : .clear))
                         }
                         .buttonStyle(.nido)
+                        .accessibilityAddTraits(draft.kind == kind ? [.isButton, .isSelected] : .isButton)
                     }
                 }
                 .padding(3)
-                .background(Capsule().fill(Color.white.opacity(0.45)))
+                .background(Capsule().fill(Theme.ink.opacity(0.05)))
             }
 
             TextField(text: $draft.title, prompt: Text("")) { Text("Nombre") }
@@ -86,7 +91,8 @@ struct ConfirmNote: View {
                 .nidoPlaceholder("Nombre", show: draft.title.isEmpty, font: Theme.text(17, .semibold))
                 .font(Theme.text(17, .semibold))
                 .padding(.horizontal, 10).frame(height: 34)
-                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white.opacity(0.55)))
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.ink.opacity(0.12), lineWidth: 0.75))
                 .onSubmit { save(draft) }
 
             if draft.kind == .event || (draft.kind == .task && draft.dated) {
@@ -104,18 +110,20 @@ struct ConfirmNote: View {
                                     let selected = Calendar.current.isDate(day, inSameDayAs: draft.date)
                                     Button { pick(day) } label: {
                                         VStack(spacing: 3) {
-                                            Text(dayLabel(day)).font(Theme.dots(9))
-                                                .opacity(selected ? 0.8 : 0.55)
+                                            Text(dayLabel(day)).font(Theme.text(9, .semibold))
+                                                .foregroundStyle(selected ? Theme.textInverse : Theme.textSecondary)
                                             Text("\(Calendar.current.component(.day, from: day))")
                                                 .font(.system(size: 13, weight: .semibold))
                                                 .monospacedDigit()
                                         }
-                                        .foregroundStyle(selected ? Color.white : Theme.text)
+                                        .foregroundStyle(selected ? Theme.textInverse : Theme.text)
                                         .frame(width: 36, height: 42)
-                                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                            .fill(selected ? Theme.ink.opacity(0.9) : Color.white.opacity(0.45)))
+                                        .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                            .fill(selected ? Theme.ink : Color.white))
                                     }
                                     .buttonStyle(.nido)
+                                    .accessibilityLabel(day.formatted(date: .complete, time: .omitted))
+                                    .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
                                     .id(Calendar.current.startOfDay(for: day))
                                 }
                             }
@@ -130,26 +138,26 @@ struct ConfirmNote: View {
                     .padding(.top, 4)
                     HStack(spacing: 10) {
                         if draft.hasTime {
-                            roundButton("minus") { shiftTime(-15) }
+                            roundButton("minus", label: "15 minutos antes") { shiftTime(-15) }
                             Text(draft.date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute().locale(es)))
                                 .font(.system(size: 15, weight: .medium))
                                 .monospacedDigit()
                                 .frame(minWidth: 48)
-                            roundButton("plus") { shiftTime(15) }
+                            roundButton("plus", label: "15 minutos después") { shiftTime(15) }
                         } else {
                             Text("Sin hora").font(.system(size: 15, weight: .medium))
                         }
                         Spacer()
                         Text("Todo el día").font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.textSecondary)
                         Toggle("Todo el día", isOn: Binding(get: { !draft.hasTime }, set: { draft.hasTime = !$0 }))
-                            .labelsHidden()
+                            .accessibilityLabel("Todo el día")
                             .toggleStyle(.switch)
                             .controlSize(.mini)
                             .tint(Theme.ink)
                             .labelsHidden()
                     }
                     .padding(.horizontal, 8).frame(height: 38)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white.opacity(0.45)))
+                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.ink.opacity(0.04)))
                 }
             } else {
                 TextField(text: $draft.text, prompt: Text(""), axis: .vertical) { Text("Texto") }
@@ -159,7 +167,8 @@ struct ConfirmNote: View {
                     .lineLimit(2...3)
                     .font(Theme.text(14, .regular))
                     .padding(8)
-                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white.opacity(0.4)))
+                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white))
+                    .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.ink.opacity(0.12), lineWidth: 0.75))
                 Text(draft.kind == .task ? "Va a Hoy y al Bloc." : "Se guarda en el Bloc, en Clips y en Notas de Apple › Nido.")
                     .font(.system(size: 11, weight: .medium)).foregroundStyle(Theme.textSecondary)
             }
@@ -174,9 +183,9 @@ struct ConfirmNote: View {
                 Button { save(draft) } label: {
                     Label("Apuntar", systemImage: "checkmark")
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Theme.textInverse)
                         .padding(.horizontal, 14).frame(height: 30)
-                        .background(Capsule().fill(Theme.ink.opacity(0.9)))
+                        .background(Capsule().fill(Theme.ink))
                 }
                 .buttonStyle(.nido)
                 .keyboardShortcut(.defaultAction)
@@ -184,12 +193,13 @@ struct ConfirmNote: View {
         }
         .foregroundStyle(Theme.text)
         .padding(14)
-        .frame(width: 350)
-        .background(ZStack { shape.fill(Theme.cardNote); GrainOverlay(shape: shape) })
-        .shadow(color: Color.black.opacity(0.25), radius: 24, y: 10)
+        .frame(width: 420)
+        .background(shape.fill(Theme.pearl))
+        .overlay(shape.strokeBorder(Theme.ink.opacity(0.12), lineWidth: 0.75))
+        .shadow(color: Color.black.opacity(0.18), radius: 18, y: 8)
         .onChange(of: draft.kind) { _, kind in
             // Switching to Calendario with no time yet: next full hour.
-            if kind == .event, draft.date < Date() { draft.date = NidoStore.nextHour(); draft.hasTime = true }
+            if kind == .event, draft.date < DesignPreview.now { draft.date = NidoStore.nextHour(); draft.hasTime = true }
             if kind == .event { draft.dated = true }
         }
     }

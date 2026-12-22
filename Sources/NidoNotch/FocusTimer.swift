@@ -43,7 +43,11 @@ final class FocusTimer: ObservableObject {
     func pause() {
         guard state == .running else { return }
         tick()
+        // If the deadline just passed, keep the completed state rather than pausing at zero.
+        guard state == .running else { return }
         ticker?.invalidate()
+        ticker = nil
+        endDate = nil
         state = .paused
     }
 
@@ -69,25 +73,34 @@ final class FocusTimer: ObservableObject {
     func setLength(minutes: Int) {
         length = TimeInterval(minutes * 60)
         if state != .running {
-            remaining = length
-            state = .ready
+            reset()
         }
     }
 
     func finish() {
         ticker?.invalidate()
+        ticker = nil
+        endDate = nil
         state = .finished
         remaining = 0
     }
 
     func reset() {
         ticker?.invalidate()
+        ticker = nil
+        endDate = nil
         state = .ready
         remaining = length
     }
 
+    /// End this session without a completion sound; a new start uses the chosen duration.
+    func stop() {
+        reset()
+        taskTitle = nil
+    }
+
     private func tick() {
-        guard let endDate else { return }
+        guard state == .running, let endDate else { return }
         remaining = max(0, endDate.timeIntervalSinceNow)
         if remaining <= 0 {
             finish()

@@ -4,31 +4,30 @@ import SwiftUI
 
 /// Colours and type taken from Nido's own design system (Figma "Nido Final UXUI").
 enum Theme {
-    static let ink = Color(hex: 0x1C1D1F)
-    /// Text on the light cards: a dark grey rather than black (7.4:1 on mint, 5.9:1 on lavender).
-    static let text = Color(hex: 0x333336)
-    /// Secondary text: solid, not faded, so it still passes AA (≥ 4.5:1 on every card colour).
-    static let textSecondary = Color(hex: 0x44444A)
-    /// Help text inside fields: a little lighter than what you type, still ≥ 4.5:1 on the light fields.
-    static let placeholder = Color(hex: 0x58585E)
-    static let grey = Color(hex: 0x5C5B66)
-    static let lavender = Color(hex: 0xBDA2DC)
-    static let sand = Color(hex: 0xF0CAA0)
-    static let mint = Color(hex: 0x97CEC3)
+    static let ink = Color(hex: 0x2C302B)
+    static let text = ink
+    static let textSecondary = Color(hex: 0x555C53)
+    static let placeholder = textSecondary
+    static let grey = textSecondary
+    static let pearl = Color(hex: 0xF5F5F7)
+    static let textInverse = Color(hex: 0xE2E5DB)
+    static let blue = Color(hex: 0xA7CFDF)
+    // Secondary colours remain available to personal orb choices and status illustrations.
+    static let lavender = Color(hex: 0xCCD4DF)
+    static let sand = Color(hex: 0xE9D5C0)
+    static let mint = Color(hex: 0xBECFC6)
     static let beak = Color(hex: 0xE9A76F)
 
-    // Card grounds: Nido's palette, muted so they sit quietly on black.
-    static let cardTasks = Color(hex: 0xA9CFC4)
-    static let cardFocus = Color(hex: 0xB9ABD9)
-    static let cardNote = Color(hex: 0xE8CFA9)
-    static let cardCalendar = Color(hex: 0xB4C4D6)
-
+    static let cardTasks = Color(hex: 0xBECEC7)
+    static let cardFocus = Color(hex: 0xC6C1D2)
+    static let cardNote = Color(hex: 0xDED2C1)
+    static let cardCalendar = Color(hex: 0xC2CED8)
     static let brandGradient = LinearGradient(
-        colors: [lavender, sand], startPoint: .topLeading, endPoint: .bottomTrailing)
+        colors: [blue, pearl, sand], startPoint: .topLeading, endPoint: .bottomTrailing)
 
-    /// Bricolage Grotesque, Nido's text face.
+    /// SF Pro follows the platform's native metrics; Doto is reserved for short accents.
     static func text(_ size: CGFloat, _ weight: Font.Weight = .medium) -> Font {
-        .custom("Bricolage Grotesque", size: size).weight(weight)
+        .system(size: size, weight: weight)
     }
 
     /// Doto, the dot-matrix face Nido uses for figures and labels.
@@ -110,7 +109,7 @@ struct NidoPressStyle: ButtonStyle {
         return configuration.label
             .scaleEffect(configuration.isPressed && !reduce ? 0.93 : 1)
             .opacity(configuration.isPressed ? 0.85 : 1)
-            .animation(.spring(response: 0.22, dampingFraction: 0.55), value: configuration.isPressed)
+            .animation(reduce ? nil : .spring(response: 0.22, dampingFraction: 0.8), value: configuration.isPressed)
     }
 }
 

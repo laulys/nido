@@ -14,12 +14,23 @@ struct NidoNotchApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var controller: NotchController?
     private var inbox: Inbox?
+    private var designDemo: DesignDemoWindowController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
         Theme.registerFonts()
+        if DesignPreview.isDemo {
+            MainActor.assumeIsolated {
+                let demo = DesignDemoWindowController()
+                designDemo = demo
+                demo.show()
+            }
+            return
+        }
+        // A separate render process exits before logs, services, windows or the shared store.
+        if let status = MainActor.assumeIsolated({ DesignPreview.runIfRequested() }) { exit(status) }
+        if MainActor.assumeIsolated({ Snapshot.runIfRequested() }) { exit(64) }
         Diag.clearIfOff()
-        if MainActor.assumeIsolated({ Snapshot.runIfRequested() }) { NSApp.terminate(nil); return }
         // `NidoNotch --drop-test`: checks what a drop of each kind is read as.
         if CommandLine.arguments.contains("--drop-test") {
             let pb = NSPasteboard(name: NSPasteboard.Name("nido-drop-test"))
@@ -78,11 +89,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         controller = NotchController(store: NidoStore.shared)
         controller?.show()
+        if CommandLine.arguments.contains("--show") { controller?.present() }
         inbox = Inbox(store: NidoStore.shared)
         NidoStore.shared.airdrop.start()
     }
 
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        controller?.present()
+        return false
+    }
+
     func applicationWillTerminate(_ notification: Notification) {
+        guard !DesignPreview.isActive, !CommandLine.arguments.contains("--snapshot") else { return }
         NidoStore.shared.awake.turnOff()
         NidoStore.shared.save()
         NidoStore.shared.canvas.saveNow()

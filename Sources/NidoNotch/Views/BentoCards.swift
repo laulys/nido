@@ -11,22 +11,38 @@ struct FocusMini: View {
 
     private var minutes: Int { Int(focus.length / 60) }
     private let presets = [15, 25, 45, 60]
+    private var toggleLabel: String {
+        switch focus.state {
+        case .running: return "Pausar"
+        case .paused: return "Reanudar"
+        case .ready, .finished: return "Empezar"
+        }
+    }
 
     var body: some View {
-        CardBackground(color: Theme.cardFocus) {
+        CardBackground(color: Theme.cardFocus, foreground: Theme.text) {
             VStack(alignment: .leading, spacing: 0) {
-                CardHeader(icon: "timer", title: "Foco") {
+                CardHeader(icon: "timer", title: "Foco", foreground: Theme.text) {
                     if editing {
                         Button("Listo") { withAnimation(.easeOut(duration: 0.15)) { editing = false } }
                             .buttonStyle(.nido)
                             .font(.system(size: 12, weight: .semibold))
                             .padding(.horizontal, 10).frame(height: 24)
-                            .background(Capsule().fill(Theme.ink.opacity(0.88)))
-                            .foregroundStyle(.white)
-                    } else if focus.state == .running {
-                        Button("+5 min") { focus.addFive() }
-                            .buttonStyle(.nido)
-                            .font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.textSecondary)
+                            .background(Capsule().fill(Theme.ink))
+                            .foregroundStyle(Theme.textInverse)
+                    } else if focus.isActive {
+                        Button { focus.stop() } label: {
+                            HStack(spacing: 4) {
+                                Image(systemName: "stop.fill").font(.system(size: 8, weight: .semibold))
+                                Text("Parar").font(.system(size: 11, weight: .semibold))
+                            }
+                            .foregroundStyle(Theme.text)
+                            .padding(.horizontal, 7).frame(height: 26)
+                            .background(Capsule().fill(Theme.ink.opacity(0.09)))
+                        }
+                        .buttonStyle(.nido)
+                        .help("Terminar la sesión y volver a la duración elegida")
+                        .accessibilityLabel("Parar temporizador")
                     } else {
                         Button { withAnimation(.easeOut(duration: 0.15)) { editing = true } } label: {
                             Image(systemName: "pencil").font(.system(size: 12, weight: .semibold))
@@ -66,22 +82,33 @@ struct FocusMini: View {
                 Button { focus.toggle() } label: {
                     Image(systemName: focus.state == .running ? "pause.fill" : "play.fill")
                         .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Theme.textInverse)
                         .frame(width: 42, height: 42)
-                        .background(Circle().fill(Theme.ink.opacity(0.88)))
+                        .background(Circle().fill(Theme.ink))
                 }
                 .buttonStyle(.nido)
-                .help(focus.state == .running ? "Pausar" : "Empezar")
-                .accessibilityLabel(focus.state == .running ? "Pausar" : "Empezar")
+                .help(toggleLabel)
+                .accessibilityLabel(toggleLabel)
             }
             Spacer(minLength: 0)
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Theme.ink.opacity(0.12))
-                    Capsule().fill(Theme.ink.opacity(0.5)).frame(width: geo.size.width * focus.progress)
+            HStack(spacing: 10) {
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Theme.ink.opacity(0.12))
+                        Capsule().fill(Theme.ink.opacity(0.55)).frame(width: geo.size.width * focus.progress)
+                    }
+                }
+                .frame(height: 3)
+                if focus.isActive {
+                    Button("+5 min") { focus.addFive() }
+                        .buttonStyle(.nido)
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(Theme.text)
+                        .fixedSize()
+                        .frame(height: 24)
+                        .help("Añadir cinco minutos a esta sesión")
                 }
             }
-            .frame(height: 3)
         }
     }
 
@@ -91,7 +118,7 @@ struct FocusMini: View {
             HStack(spacing: 10) {
                 step("minus", "Menos tiempo") { focus.setLength(minutes: max(5, minutes - 5)) }
                 Text("\(minutes) min")
-                    .font(Theme.dots(24, .black))
+                    .font(Theme.text(21, .semibold))
                     .monospacedDigit()
                     .frame(maxWidth: .infinity)
                     .contentTransition(.numericText())
@@ -102,11 +129,13 @@ struct FocusMini: View {
                     Button { focus.setLength(minutes: m) } label: {
                         Text("\(m)")
                             .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(m == minutes ? Color.white : Theme.text)
+                            .foregroundStyle(m == minutes ? Theme.textInverse : Theme.text)
                             .frame(maxWidth: .infinity).frame(height: 24)
-                            .background(Capsule().fill(m == minutes ? Theme.ink.opacity(0.88) : Color.white.opacity(0.45)))
+                            .background(Capsule().fill(m == minutes ? Theme.ink : Color.white.opacity(0.45)))
                     }
                     .buttonStyle(.nido)
+                    .accessibilityLabel("\(m) minutos")
+                    .accessibilityAddTraits(m == minutes ? [.isButton, .isSelected] : .isButton)
                 }
             }
         }

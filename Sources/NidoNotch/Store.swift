@@ -69,6 +69,7 @@ final class NidoStore: ObservableObject {
     }
 
     static var folder: URL {
+        if DesignPreview.isActive { return DesignPreview.scratchDirectory }
         // Tests can point Nido at another folder.
         if let dir = ProcessInfo.processInfo.environment["NIDO_DATA_DIR"] {
             let url = URL(fileURLWithPath: dir, isDirectory: true)
@@ -98,6 +99,10 @@ final class NidoStore: ObservableObject {
     private var file: URL { Self.folder.appendingPathComponent("nido.json") }
 
     init() {
+        if DesignPreview.isActive {
+            note = DesignPreview.note
+            return
+        }
         load()
         flattenClipFolders()
         // Save a moment after any change.
@@ -115,6 +120,7 @@ final class NidoStore: ObservableObject {
     }
 
     func load() {
+        guard !DesignPreview.isActive else { return }
         if Demo.isOn {
             tasks = []
             note = Demo.note
@@ -145,7 +151,7 @@ final class NidoStore: ObservableObject {
 
     func save() {
         // Demo mode never writes over your own tasks, Bloc or clips.
-        guard !Demo.isOn else { return }
+        guard !DesignPreview.isActive, !Demo.isOn else { return }
         let saved = Saved(tasks: tasks, note: note, clips: clips)
         if let data = try? JSONEncoder().encode(saved) {
             try? data.write(to: file, options: .atomic)
@@ -304,6 +310,7 @@ final class NidoStore: ObservableObject {
 
     /// «Apuntar»: saves the (maybe edited) voice note and lets it fly to its place.
     func confirmPending(_ p: PendingVoice) {
+        guard !DesignPreview.isActive else { return }
         pendingVoice = nil
         let title = p.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Self.capitalized(p.text) : p.title
         let when = Self.whenLabel(p.date, hasTime: p.hasTime)
@@ -345,6 +352,7 @@ final class NidoStore: ObservableObject {
 
     /// A plain note: on the Bloc (in sight), filed in Clips, and in Apple Notes › Nido.
     func saveNote(title: String, text: String) {
+        guard !DesignPreview.isActive else { return }
         appendToBloc(text)
         addText(text)
         AppleNotes.add(title: title, body: text)
@@ -453,6 +461,7 @@ final class NidoStore: ObservableObject {
 
     /// Interactive screenshot straight into the nest (macOS's own `screencapture -i`).
     func takeScreenshot() {
+        guard !DesignPreview.isActive else { return }
         let formatter = DateFormatter()
         formatter.dateFormat = "HH.mm.ss"
         let url = uniqueURL(for: "Captura \(formatter.string(from: Date())).png")

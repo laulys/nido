@@ -1,75 +1,19 @@
 import SwiftUI
 
-// Orbs drawn in Nido's own language: the black glossy bird of the icon, the pastel cards
-// (lavender, sand, mint) and their grain. Each one is quiet at rest and answers the voice level.
+// Voice visualisations reuse the palette and grain of the workspace.
 
-/// «Pájaro»: the orb is the bird of the icon. It blinks at rest; while you talk it looks up,
-/// its tufts lift and a sand ring breathes with your voice.
+/// The same bird used by the closed notch, with a quiet response to the voice.
 struct BirdOrb: View {
     var level: CGFloat
     var listening: Bool
     var size: CGFloat = 150
-    @State private var blink = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let s = size
-        ZStack {
-            Circle().fill(Theme.lavender.opacity(listening ? 0.22 : 0.08)).blur(radius: 22)
-                .scaleEffect(1 + level * 0.25)
-            Circle()
-                .fill(LinearGradient(colors: [Color(hex: 0x24202F), Color(hex: 0x060509)], startPoint: .top, endPoint: .center))
-            Circle()
-                .fill(RadialGradient(colors: [Theme.lavender.opacity(0.4), Theme.sand.opacity(0.2), .clear],
-                                     center: UnitPoint(x: 0.55, y: 1.05), startRadius: 0, endRadius: s * 0.6))
-            Circle().strokeBorder(LinearGradient(colors: [Theme.lavender.opacity(0.7), Theme.sand.opacity(0.55)],
-                                                 startPoint: .top, endPoint: .bottom), lineWidth: 1.5)
-            if listening {
-                Circle().strokeBorder(Theme.sand.opacity(0.75), lineWidth: 2)
-                    .scaleEffect(1.06 + level * 0.12)
-            }
-            HStack(spacing: s * 0.012) {
-                tuft.rotationEffect(.degrees(listening ? -26 : -14), anchor: .bottom)
-                tuft.scaleEffect(0.82, anchor: .bottom).rotationEffect(.degrees(listening ? 30 : 18), anchor: .bottom)
-            }
-            .position(x: s * 0.51, y: s * 0.2)
-            eye.position(x: s * 0.36, y: s * 0.47)
-            eye.position(x: s * 0.64, y: s * 0.47)
-            Triangle().fill(Theme.beak)
-                .frame(width: s * 0.14, height: s * 0.1)
-                .position(x: s * 0.5, y: s * 0.66)
-        }
-        .frame(width: s, height: s)
-        .scaleEffect(listening ? 1 + level * 0.06 : 1)
-        .animation(.easeOut(duration: 0.12), value: level)
-        .animation(.spring(response: 0.35, dampingFraction: 0.6), value: listening)
-        .task {
-            while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: UInt64.random(in: 2_500_000_000...5_500_000_000))
-                withAnimation(.easeIn(duration: 0.07)) { blink = true }
-                try? await Task.sleep(nanoseconds: 110_000_000)
-                withAnimation(.easeOut(duration: 0.12)) { blink = false }
-            }
-        }
-    }
-
-    private var tuft: some View {
-        Ellipse()
-            .fill(LinearGradient(colors: [Theme.lavender, Theme.lavender, Theme.sand], startPoint: .top, endPoint: .bottom))
-            .frame(width: size * 0.1, height: size * 0.14)
-    }
-
-    private var eye: some View {
-        let d = size * 0.25
-        let up: CGFloat = listening ? -0.35 : 0
-        return ZStack {
-            Circle().fill(Color.white)
-            Circle().fill(Theme.ink).frame(width: d * 0.46, height: d * 0.46)
-                .offset(x: d * 0.08, y: d * (up * 0.4))
-            Circle().fill(Color.white).frame(width: d * 0.13, height: d * 0.13)
-                .offset(x: d * 0.16, y: d * (up * 0.4 - 0.08))
-        }
-        .frame(width: d, height: d)
-        .scaleEffect(x: 1, y: blink && !listening ? 0.08 : 1)
+        BirdIcon(size: size, look: CGSize(width: 0, height: listening ? -0.4 : 0),
+                 excited: listening, beakOpen: listening ? min(1, level * 1.8) : 0)
+            .scaleEffect(!reduceMotion && listening ? 1 + level * 0.035 : 1)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: level)
     }
 }
 

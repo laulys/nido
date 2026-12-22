@@ -1,0 +1,333 @@
+{
+  "generatedAt": "2026-12-22T18:01:33.459482+00:00",
+  "sourceBase": "51cf028ca7977854ada3418a2c93eba998e277b8",
+  "sourceState": "redesign working tree; see sourceFiles for exact capture source hashes",
+  "bundleVersion": "0.9.81",
+  "build": "swift build -c release; success",
+  "signature": "codesign --verify --deep --strict; success",
+  "sourceFiles": [
+    {
+      "file": "Package.swift",
+      "sha256": "69edd5aa3565258a4632ca16471072f6d4fbe26e9fed0acbac82f8fa936cf944"
+    },
+    {
+      "file": "Sources/NidoMCP/main.swift",
+      "sha256": "c9e19c1732a5aca017cba1a1dcfd780fb064a7de322a1bd8d89fa9f9cd3767f7"
+    },
+    {
+      "file": "Sources/NidoNotch/AirDrop.swift",
+      "sha256": "2d00e29c74c7a6f2234343e5d1bd6dcb432a21519b19168935436573cf342a7e"
+    },
+    {
+      "file": "Sources/NidoNotch/Alerts.swift",
+      "sha256": "4ca0cbd4f4f672b92abfe3256acfa3ec474d6d87acfe60449ae328990c303684"
+    },
+    {
+      "file": "Sources/NidoNotch/App.swift",
+      "sha256": "14df82a6063d71019fbc004e47e4a3087d5eba5d7813de75580a62d1e7b7acde"
+    },
+    {
+      "file": "Sources/NidoNotch/AppleNotes.swift",
+      "sha256": "16815bc482a327d8c35f10828d1f2ae24e5be0781b1cbf078a67796da6d08e22"
+    },
+    {
+      "file": "Sources/NidoNotch/Awake.swift",
+      "sha256": "20df2a27724b1efacde3e56d75df48820c8c28a3a71dd019473bab500ea9d20e"
+    },
+    {
+      "file": "Sources/NidoNotch/CalendarModel.swift",
+      "sha256": "b90a10fce9c95484ad9081a1fbb84c1186394a92c36e67f6f3bb907f71893520"
+    },
+    {
+      "file": "Sources/NidoNotch/Canvas.swift",
+      "sha256": "f4d4ca34b9f3086835b4797c5cbd074a6b881bdf5dcf332682c6f4eabf2ea7f0"
+    },
+    {
+      "file": "Sources/NidoNotch/DemoWindow.swift",
+      "sha256": "c94631306b7d8c5ef72d873d50516a20377516ea13f7f5666ba3cee3fc304d29"
+    },
+    {
+      "file": "Sources/NidoNotch/Despierto.swift",
+      "sha256": "5efa3ed0b7d5e26bb1c2660f90ab16cd68d9e2af0f276c085120b346cd38211e"
+    },
+    {
+      "file": "Sources/NidoNotch/Diag.swift",
+      "sha256": "34910bc9cdf767acce9d4cbe05daa07e4f6e279fce36a27068d5786303ee2172"
+    },
+    {
+      "file": "Sources/NidoNotch/DropCatcher.swift",
+      "sha256": "e634b12172773347ff511dc1f1d44a64dfbaa3da2393da233fabe9df62d56272"
+    },
+    {
+      "file": "Sources/NidoNotch/FocusTimer.swift",
+      "sha256": "70660ef5b738c9767b55d94b5bee394be1b62adfcb7a436bfaa27aa0a7c36b7c"
+    },
+    {
+      "file": "Sources/NidoNotch/Inbox.swift",
+      "sha256": "5852b897ac68c7d6cf3342fa0c880d24ec28d9c93ca49fb27015425c016b130f"
+    },
+    {
+      "file": "Sources/NidoNotch/NotchController.swift",
+      "sha256": "e0c819ea5c8e29001522db129aacceecba68f2d83a4cc99268ea287c338b999c"
+    },
+    {
+      "file": "Sources/NidoNotch/Organizer.swift",
+      "sha256": "6e2ffa0ba5bb0a2fcdac4cd3f9e244f9e323a35493aed4ffdb35fa1667de81c9"
+    },
+    {
+      "file": "Sources/NidoNotch/Preview.swift",
+      "sha256": "ac000d2ee4bd6a127d49bf9fb98f2feb0709570223f7cadc48f29fa39bcf981d"
+    },
+    {
+      "file": "Sources/NidoNotch/Reminders.swift",
+      "sha256": "c77138e4b72b3bc4cf0a5f6ab75219211d03aeb09d73212786de14f9eb56ff58"
+    },
+    {
+      "file": "Sources/NidoNotch/Snapshot.swift",
+      "sha256": "081af37395baa9b843fc4ad5731e861509e81e3fa7a4e205adfe562eae32f031"
+    },
+    {
+      "file": "Sources/NidoNotch/SpanishDate.swift",
+      "sha256": "8d13e0bae785b422f23653c076634e3998c7a7c77d7c3f3010d921cb3d471071"
+    },
+    {
+      "file": "Sources/NidoNotch/Store.swift",
+      "sha256": "e3edc17f81dba6f429446d55c9d41636462bce4c83327345b8c8d7ffffa56950"
+    },
+    {
+      "file": "Sources/NidoNotch/Theme.swift",
+      "sha256": "ddcdb502b815f0dd03864bbde29ce61d33715dcc09a0340787eda2e16038ab1b"
+    },
+    {
+      "file": "Sources/NidoNotch/Views/AirDropView.swift",
+      "sha256": "f271252fd767e9879c4a4398b85f5bca9747831195c964f97d1f20381b3cf766"
+    },
+    {
+      "file": "Sources/NidoNotch/Views/BentoCards.swift",
+      "sha256": "7a37e2e7b3e147c62101be07cab56cc948429a86f89a97d366faa73ed2d5d793"
+    },
+    {
+      "file": "Sources/NidoNotch/Views/BirdEyes.swift",
+      "sha256": "3c1c9478b93485210eb1589f43247e02a36426f0ad7582e22604f3b8886d8fbe"
+    },
+    {
+      "file": "Sources/NidoNotch/Views/CalendarPanel.swift",
+      "sha256": "edac199f554d404696491c406b8b9e36c7e3d99a1df8d9800864f89950099dd0"
+    },
+    {
+      "file": "Sources/NidoNotch/Views/CanvasView.swift",
+      "sha256": "6653561defa36ae70eea805365d12dd8835dce80045a2f37ca5e0b3ed82573f7"
+    },
+    {
+      "file": "Sources/NidoNotch/Views/Cards.swift",
+      "sha256": "92d457b6784fb809593d7614708b698b85bf21c2ff602877e9255ccf4063460b"
+    },
+    {
+      "file": "Sources/NidoNotch/Views/ClipsView.swift",
+      "sha256": "bffc053df696621d943de5a9eb3c3e20de8ddb6393c567cbd2e59f3b43d0afda"
+    },
+    {
+      "file": "Sources/NidoNotch/Views/ConfirmNote.swift",
+      "sha256": "8460ea4e70da511ffa5e991f571a02291c763521966511a4a88f6790b9d52825"
+    },
+    {
+      "file": "Sources/NidoNotch/Views/DespiertoPanel.swift",
+      "sha256": "655a44112463aa6e5a0088166636f70610151d4104014de96885dfa2c18c6e2c"
+    },
+    {
+      "file": "Sources/NidoNotch/Views/FlyingNote.swift",
+      "sha256": "d14ac918a1ad30d5f94eca9983ffb113da6a512fcf138c6f5dd630e7f31efb61"
+    },
+    {
+      "file": "Sources/NidoNotch/Views/Grain.swift",
+      "sha256": "df212df24e97e7efae8d8908cef37148c14d65c3eeb8dca1f4d63cffe8dfbc8a"
+    },
+    {
+      "file": "Sources/NidoNotch/Views/MirrorView.swift",
+      "sha256": "17d172eaf8b18c8c2d418fff192ade2d5e6b9561345342e304ce0b5adddccd20"
+    },
+    {
+      "file": "Sources/NidoNotch/Views/NewOrbs.swift",
+      "sha256": "55b036b235ceebcc444930e2bd56dca70116a4936103df9c7866c1c85598ecf5"
+    },
+    {
+      "file": "Sources/NidoNotch/Views/NidoMark.swift",
+      "sha256": "46c39f174f842c446afdd1197594a9bdb54a29bddb592ea1a767e98edd580b00"
+    },
+    {
+      "file": "Sources/NidoNotch/Views/NotchRootView.swift",
+      "sha256": "f73c0a519366f166cbcf8e6d51b02ccdf7f59cb014434449fb6f2cf5148e208d"
+    },
+    {
+      "file": "Sources/NidoNotch/Views/OpenView.swift",
+      "sha256": "2267e07b7bab5b46b77bf7c24d20900fbfc61bd9ff6338b7e9609bf79a0ee15b"
+    },
+    {
+      "file": "Sources/NidoNotch/Views/VoiceCard.swift",
+      "sha256": "8cbb3d50e205770406756956cd5bcd5f68d15793adb020fe30398fa3c19e6bb6"
+    },
+    {
+      "file": "Sources/NidoNotch/Views/Workspace.swift",
+      "sha256": "4f1fd48f7aa28c1a88e21ed7fbaf06562b73d41a3ab6e86db4b3340a6f9c9b81"
+    },
+    {
+      "file": "Sources/NidoNotch/Voice.swift",
+      "sha256": "128d1a94340c67cade0fcd9b350475d583eb41ea9c6249bb35e9e7962f44b659"
+    },
+    {
+      "file": "Sources/ThinkingOrbsKit/Core.swift",
+      "sha256": "08b20f49932e245da1ef0c80e243ae544ab517aa54682f38a94b4dfe3dd1dd9b"
+    },
+    {
+      "file": "Sources/ThinkingOrbsKit/Lattice.swift",
+      "sha256": "1544ea6b4be599baa39491618904c4ebe430ae73aeb3ee93d0af9a2da4b8eb98"
+    },
+    {
+      "file": "Sources/ThinkingOrbsKit/Morph.swift",
+      "sha256": "0aa23ecea396e4b9d25289adbf91d420e5608d72835278a204061920bd792d7f"
+    },
+    {
+      "file": "Sources/ThinkingOrbsKit/OrbSpec.swift",
+      "sha256": "d4ee3b4cc43ecfa1fa3f7046ab9a2e42740ae8d93c8f504452aa9754a987a04b"
+    },
+    {
+      "file": "Sources/ThinkingOrbsKit/Orbits.swift",
+      "sha256": "7e1d3a1270dd7bbf98b440e678b1eaebfe4119dd03a453e316af0ca541118d7e"
+    },
+    {
+      "file": "Sources/ThinkingOrbsKit/Presets.swift",
+      "sha256": "5b4bda2eb268aef3d0aa842dfc6e0ce0456e75475a290779b5a8bb68e1232574"
+    },
+    {
+      "file": "Sources/ThinkingOrbsKit/Snapshot.swift",
+      "sha256": "749a18156c336703bab9ad298dfc567123b961bd910330f64d5024bb28e33d90"
+    },
+    {
+      "file": "Sources/ThinkingOrbsKit/Strands.swift",
+      "sha256": "bcf3a289ac50ee80cbeeae2d452fdae36b694b4c0913f91fe85652a382a505e8"
+    },
+    {
+      "file": "Sources/ThinkingOrbsKit/ThinkingOrb.swift",
+      "sha256": "1f777733e4b7b0bb163315601d57a1cd32a12542041890727d60de60e1f32c77"
+    },
+    {
+      "file": "Sources/ThinkingOrbsKit/Web.swift",
+      "sha256": "9611ce91a17378c2e70de240028d68acbbc346d8a6ad839af2b6c391efb7eedd"
+    }
+  ],
+  "images": [
+    {
+      "file": "notch-redesign.png",
+      "width": 1080,
+      "height": 384,
+      "bytes": 358744,
+      "sha256": "7366705f3572a0f3d14c25f5c9756dc0bf68c3a88113d549f21b85dade451319",
+      "editorial": true
+    },
+    {
+      "file": "notch-redesign@2x.png",
+      "width": 2160,
+      "height": 768,
+      "bytes": 1367008,
+      "sha256": "0c9ac0dfc18be2b88c72db98da51f131b72c91a9a28be982f5f08ec805f65753",
+      "editorial": true
+    },
+    {
+      "file": "notch-root.png",
+      "width": 1096,
+      "height": 384,
+      "bytes": 288466,
+      "sha256": "7a8b1e076c69a852a8b991ff5586704934c5a2e3b2bbf3f1da4bbe4baf0825eb",
+      "editorial": false
+    },
+    {
+      "file": "notch-voice.png",
+      "width": 230,
+      "height": 300,
+      "bytes": 85750,
+      "sha256": "2aecb0cb31d9f8454b325f6bb26a439a10c1cd9bbf63f9e56283e17ad8c4ff3d",
+      "editorial": true
+    },
+    {
+      "file": "notch-voice-listening.png",
+      "width": 230,
+      "height": 300,
+      "bytes": 90995,
+      "sha256": "edcafe4c79408065cf8f7458b7a9e1ffbd75eac99acc1cdabf55ccc318f31d77",
+      "editorial": true
+    },
+    {
+      "file": "notch-review.png",
+      "width": 1080,
+      "height": 384,
+      "bytes": 288446,
+      "sha256": "a4005e55746f538e99ed337fd35b479d4df147a2a03b215dc6ab7a9041244ca0",
+      "editorial": true
+    },
+    {
+      "file": "notch-confirm.png",
+      "width": 420,
+      "height": 380,
+      "bytes": 59531,
+      "sha256": "28325052ed0ca1d6aa126ba1670c21ae5b9e776b7cadf2c1a97ad7a998ec0646",
+      "editorial": true
+    },
+    {
+      "file": "notch-customize.png",
+      "width": 1080,
+      "height": 384,
+      "bytes": 339936,
+      "sha256": "16bea9da3eb6be39c01eacba172b3b6628c1b6b822450f3a8e30f41a2146b4ef",
+      "editorial": true
+    },
+    {
+      "file": "notch-focus-edit.png",
+      "width": 1080,
+      "height": 384,
+      "bytes": 359974,
+      "sha256": "df3ac2fe3d8fa9a3f80d837cb4cb6684514839463d360728676bf109e7bd301d",
+      "editorial": true
+    },
+    {
+      "file": "notch-calendar.png",
+      "width": 1080,
+      "height": 384,
+      "bytes": 154703,
+      "sha256": "36b889dfdf4e06ed809391da0fcd3f135badd5f31b890e54d4419bda747c13e7",
+      "editorial": true
+    },
+    {
+      "file": "notch-calendar-edit.png",
+      "width": 1080,
+      "height": 384,
+      "bytes": 183213,
+      "sha256": "687644fa735a428d97e1595bfcd1be206b1f9b50af27ff64d3172c23e57e6e83",
+      "editorial": true
+    },
+    {
+      "file": "notch-focus-running@2x.png",
+      "width": 420,
+      "height": 276,
+      "bytes": 162512,
+      "sha256": "a52ddcf742012a68f7ce794c3716a24ab6292629a7571bdd4b0ef55038671663",
+      "editorial": true
+    },
+    {
+      "file": "notch-focus-paused@2x.png",
+      "width": 420,
+      "height": 276,
+      "bytes": 162658,
+      "sha256": "1adc763da4aeea34c4996bdc94a0ff1613921de482e789dfda0eb6025bea51e4",
+      "editorial": true
+    },
+    {
+      "file": "notch-closed@2x.png",
+      "width": 658,
+      "height": 64,
+      "bytes": 5954,
+      "sha256": "d25663db4933022a2a3d17180fe4ad30bafa230ba9fc6643b90f0f30136c7a9c",
+      "editorial": true
+    }
+  ],
+  "scope": "Native offscreen views with fictional content. Not a recording of live interactions or user testing."
+}

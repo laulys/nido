@@ -1,0 +1,89 @@
+{
+  "data" : "fictional fixtures only",
+  "fixtureDate" : "2026-10-22T09:41:00+02:00",
+  "liveServicesStarted" : false,
+  "locale" : "es_ES",
+  "mode" : "design-preview",
+  "outputs" : [
+    {
+      "file" : "notch-redesign.png",
+      "height" : 384,
+      "scale" : 1,
+      "view" : "ModifiedContent<OpenView, _BackgroundStyleModifier<Color>>",
+      "width" : 1080
+    },
+    {
+      "file" : "notch-redesign@2x.png",
+      "height" : 768,
+      "scale" : 2,
+      "view" : "ModifiedContent<OpenView, _BackgroundStyleModifier<Color>>",
+      "width" : 2160
+    },
+    {
+      "file" : "notch-root.png",
+      "height" : 384,
+      "scale" : 1,
+      "view" : "NotchRootView",
+      "width" : 1096
+    },
+    {
+      "file" : "notch-voice.png",
+      "height" : 300,
+      "scale" : 1,
+      "view" : "VoiceCard",
+      "width" : 230
+    },
+    {
+      "file" : "notch-voice-listening.png",
+      "height" : 300,
+      "scale" : 1,
+      "view" : "VoiceCard",
+      "width" : 230
+    },
+    {
+      "file" : "notch-review.png",
+      "height" : 384,
+      "scale" : 1,
+      "view" : "ModifiedContent<OpenView, _BackgroundStyleModifier<Color>>",
+      "width" : 1080
+    },
+    {
+      "file" : "notch-confirm.png",
+      "height" : 380,
+      "scale" : 1,
+      "view" : "ModifiedContent<ConfirmNote, _BackgroundStyleModifier<Color>>",
+      "width" : 420
+    },
+    {
+      "file" : "notch-customize.png",
+      "height" : 384,
+      "scale" : 1,
+      "view" : "ModifiedContent<OpenView, _BackgroundStyleModifier<Color>>",
+      "width" : 1080
+    },
+    {
+      "file" : "notch-focus-edit.png",
+      "height" : 384,
+      "scale" : 1,
+      "view" : "ModifiedContent<OpenView, _BackgroundStyleModifier<Color>>",
+      "width" : 1080
+    },
+    {
+      "file" : "notch-calendar.png",
+      "height" : 384,
+      "scale" : 1,
+      "view" : "ModifiedContent<OpenView, _BackgroundStyleModifier<Color>>",
+      "width" : 1080
+    },
+    {
+      "file" : "notch-calendar-edit.png",
+      "height" : 384,
+      "scale" : 1,
+      "view" : "ModifiedContent<OpenView, _BackgroundStyleModifier<Color>>",
+      "width" : 1080
+    }
+  ],
+  "renderer" : "NSHostingView in an unshown noninteractive window",
+  "timeZone" : "Europe\/Madrid",
+  "userPreferencesWritten" : false
+}

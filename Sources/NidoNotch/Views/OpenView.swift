@@ -105,7 +105,10 @@ struct OpenView: View {
                 // In the bird's place, so nothing else in the toolbar moves.
                 .frame(width: 44, height: 44, alignment: .leading)
             } else {
-                BirdIcon(size: 44, look: vm.look)
+                NidoMark().fill(Theme.textInverse)
+                    .frame(width: 26, height: 26)
+                    .frame(width: 44, height: 44)
+                    .accessibilityLabel("Nido")
             }
             // Espejo: its own button beside the app, so it is easy to find before a call.
             Button { vm.showMirror.toggle() } label: {
@@ -113,7 +116,7 @@ struct OpenView: View {
                     .foregroundStyle(vm.showMirror ? Theme.ink : .white)
                     .frame(width: 15, height: 21)
                     .frame(width: 44, height: 44)
-                    .background(Circle().fill(vm.showMirror ? Color.white : Color.white.opacity(0.12)))
+                    .background(Circle().fill(vm.showMirror ? Theme.pearl : Theme.pearl.opacity(0.10)))
             }
             .buttonStyle(.nido)
             .help("Espejo: mírate antes de una reunión")
@@ -142,7 +145,7 @@ struct OpenView: View {
 
             // Espacio · Personalizar, like a segmented control.
             HStack(spacing: 2) {
-                tab("Espacio", .space)
+                tab("Tu nido", .space)
                 tab("Lienzo", .canvas)
                 tab("Personalizar", .customize)
             }
@@ -172,7 +175,7 @@ struct OpenView: View {
             Text(title).font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(on ? Theme.ink : .white.opacity(0.8))
                 .padding(.horizontal, 14).frame(height: 32)
-                .background(Capsule().fill(on ? Color.white : .clear))
+                .background(Capsule().fill(on ? Theme.pearl : .clear))
                 .contentShape(Capsule())
         }
         .buttonStyle(.nido)
@@ -210,7 +213,7 @@ struct ToolButton: View {
     let symbol: String
     var help: String = ""
     var active = false
-    var tint: Color = .white
+    var tint: Color = Theme.textInverse
     let action: () -> Void
     @State private var hover = false
 
@@ -218,9 +221,9 @@ struct ToolButton: View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(tint.opacity(active || hover ? 1 : 0.85))
+                .foregroundStyle(active ? Theme.ink : tint)
                 .frame(width: 40, height: 36)
-                .background(Capsule().fill(Color.white.opacity(active ? 0.16 : (hover ? 0.08 : 0))))
+                .background(Capsule().fill(active ? Theme.pearl : Theme.pearl.opacity(hover ? 0.12 : 0)))
         }
         .buttonStyle(.nido)
         .help(help)
@@ -235,11 +238,13 @@ struct DropZone: View {
     /// Where the bird looks (the pointer).
     var look: CGSize = CGSize(width: 0, height: 0.6)
     @State private var breathe = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         single
             .animation(.spring(response: 0.35, dampingFraction: 0.7), value: targeted)
             .onAppear {
+                guard !reduceMotion else { return }
                 withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) { breathe = true }
             }
     }

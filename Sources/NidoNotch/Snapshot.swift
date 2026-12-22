@@ -2,109 +2,14 @@ import AppKit
 import SwiftUI
 import ThinkingOrbsKit
 
-/// `NidoNotch --snapshot <folder>` renders each notch state to PNG and quits.
-/// Used to check the layout without screen-recording permission.
+/// Legacy isolated artwork helpers. App-state captures use DesignPreview exclusively.
 @MainActor
 enum Snapshot {
     static func runIfRequested() -> Bool {
-        let args = CommandLine.arguments
-        guard let i = args.firstIndex(of: "--snapshot"), i + 1 < args.count else { return false }
-        let dir = URL(fileURLWithPath: args[i + 1], isDirectory: true)
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-
-        let store = NidoStore.shared
-        let states: [(String, NotchViewModel.Mode, Bool, Bool)] = [
-            ("1-cerrado-dormido", .closed, false, false),
-            ("2-cerrado-despierto", .closed, true, true),
-            ("3-abierto", .open, true, false),
-            ("4-soltando", .dropping, false, false),
-            ("5-espejo", .open, false, false),
-            ("6-guardado", .saved, false, false),
-            ("7-recordatorio", .alert, false, false),
-            ("11-lienzo", .open, false, false),
-            ("12-despierto", .open, true, false),
-            ("13-foco-editar", .open, false, false),
-            ("14-calendario", .open, false, false),
-        ]
-        for (name, mode, awake, focusing) in states {
-            awake ? store.awake.turnOn(for: 7200) : store.awake.turnOff()
-            focusing ? store.focus.start() : store.focus.reset()
-            let vm = NotchViewModel()
-            vm.mode = mode
-            vm.timing = focusing
-            vm.focusEditing = name == "13-foco-editar"
-            if name == "14-calendario" {
-                vm.showCalendar = true
-                vm.calendarDay = Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 14))!
-            }
-            vm.showMirror = name == "5-espejo"
-            if name == "11-lienzo" { vm.page = .canvas }
-            if mode == .alert {
-                store.reminders.alert = RemindersModel.Item(id: "demo", title: "Llamar al cliente", due: Date(),
-                                                            hasTime: true, done: false, list: "Trabajo")
-            }
-            if mode == .saved {
-                store.lastSaved = ClipItem(path: "/System/Library/CoreServices/Finder.app", folder: .personal,
-                                           title: "Billete de tren Madrid - Lisboa")
-            }
-            let view = NotchRootView(vm: vm, store: store)
-                .frame(width: 1440, height: mode == .closed ? 60 : (mode == .saved || mode == .alert ? 130 : 480))
-                .background(LinearGradient(colors: [Theme.lavender, Color(hex: 0xE6E0EF), Theme.sand],
-                                           startPoint: .leading, endPoint: .trailing))
-            let renderer = ImageRenderer(content: view)
-            renderer.scale = 2
-            if let image = renderer.nsImage, let tiff = image.tiffRepresentation,
-               let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) {
-                try? png.write(to: dir.appendingPathComponent("\(name).png"))
-            }
-        }
-        renderOrbGallery(to: dir.appendingPathComponent("8-orbs.png"))
-        renderNewOrbs(to: dir.appendingPathComponent("15-orbs-nuevas.png"))
-        renderAura(to: dir.appendingPathComponent("16-aura.png"))
-        renderMirrorIcon(to: dir.appendingPathComponent("19-espejo.png"))
-        let drops = HStack(spacing: 20) {
-            DropZone(targeted: false).frame(width: 640, height: 300)
-            DropZone(targeted: true, look: CGSize(width: 0, height: 0.8)).frame(width: 640, height: 300)
-        }
-        .padding(30).background(Color.black)
-        let dr = ImageRenderer(content: drops); dr.scale = 2
-        if let image = dr.nsImage, let tiff = image.tiffRepresentation,
-           let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) {
-            try? png.write(to: dir.appendingPathComponent("18-soltar.png"))
-        }
-        let confirm = HStack(spacing: 30) {
-            ConfirmNote(draft: .init(kind: .event, title: "Reunión con el equipo", text: "Reunión con el equipo el miércoles a las 10",
-                                     date: SpanishDate.parse("el miércoles a las 10")!.date, hasTime: true), save: { _ in }, discard: {})
-            ConfirmNote(draft: .init(kind: .note, title: "Me gusta la idea de poner el pájaro en el icono",
-                                     text: "Me gusta la idea de poner el pájaro en el icono", date: Date(), hasTime: true),
-                        save: { _ in }, discard: {})
-        }
-        .padding(40)
-        .background(Color.black)
-        let cr = ImageRenderer(content: confirm)
-        cr.scale = 2
-        if let image = cr.nsImage, let tiff = image.tiffRepresentation,
-           let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) {
-            try? png.write(to: dir.appendingPathComponent("10-confirmar.png"))
-        }
-        let notes = HStack(spacing: 30) {
-            ForEach([NidoStore.VoiceResult(kind: .event, title: "Reunión", when: "mié 9 dic · 10:00"),
-                     NidoStore.VoiceResult(kind: .task, title: "Llamar al cliente", when: "Hoy"),
-                     NidoStore.VoiceResult(kind: .note, title: "Que el pájaro parpadee al guardar", when: nil)]) { r in
-                FlyingNote(result: r, from: CGPoint(x: 110, y: 110), to: .zero, done: {}, still: true)
-                    .frame(width: 220, height: 160)
-            }
-        }
-        .padding(30)
-        .background(Color.black)
-        let nr = ImageRenderer(content: notes)
-        nr.scale = 2
-        if let image = nr.nsImage, let tiff = image.tiffRepresentation,
-           let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) {
-            try? png.write(to: dir.appendingPathComponent("9-notitas.png"))
-        }
-        store.awake.turnOff()
-        store.focus.reset()
+        guard CommandLine.arguments.contains("--snapshot") else { return false }
+        // The old command loaded the live store and activated Awake. Keep the name as a
+        // non-mutating error so scripts cannot accidentally trigger that behaviour again.
+        fputs("--snapshot is retired. Use --design-preview <output-folder>.\n", stderr)
         return true
     }
 

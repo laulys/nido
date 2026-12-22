@@ -60,11 +60,11 @@ struct CalendarPanel: View {
             Spacer(minLength: 4)
             Text(monthTitle(month)).font(Theme.text(17, .semibold))
             Spacer(minLength: 4)
-            Button("Hoy") { month = Date(); day = Date() }
+            Button("Hoy") { month = DesignPreview.now; day = DesignPreview.now }
                 .buttonStyle(.nido)
                 .font(.system(size: 12, weight: .semibold))
                 .padding(.horizontal, 10).frame(height: 24)
-                .background(Capsule().fill(Color.white.opacity(0.45)))
+                .background(Capsule().fill(Theme.ink.opacity(0.06)))
             arrow("chevron.right", help: "Mes siguiente") { shift(.month, 1) }
             arrow("chevron.right.2", help: "Año siguiente") { shift(.year, 1) }
         }
@@ -75,10 +75,11 @@ struct CalendarPanel: View {
         Button(action: action) {
             Image(systemName: symbol).font(.system(size: 11, weight: .bold))
                 .frame(width: 26, height: 26)
-                .background(Circle().fill(Color.white.opacity(0.45)))
+                .background(Circle().fill(Theme.ink.opacity(0.06)))
         }
         .buttonStyle(.nido)
         .help(help)
+        .accessibilityLabel(help)
     }
 
     private func shift(_ unit: Calendar.Component, _ value: Int) {
@@ -132,16 +133,16 @@ struct CalendarPanel: View {
 
     private func dayCell(_ d: Date, busy: Bool, height: CGFloat) -> some View {
         let selected = cal.isDate(d, inSameDayAs: day)
-        let today = cal.isDateInToday(d)
+        let today = cal.isDate(d, inSameDayAs: DesignPreview.now)
         return Button { choose(d) } label: {
             VStack(spacing: 2) {
                 Text("\(cal.component(.day, from: d))")
                     .font(.system(size: 13, weight: selected || today ? .bold : .medium))
                     .monospacedDigit()
-                    .foregroundStyle(selected ? Color.white : Theme.text)
+                    .foregroundStyle(selected ? Theme.textInverse : Theme.text)
                     .frame(width: 28, height: 24)
                     .background(
-                        Circle().fill(selected ? Theme.ink.opacity(0.88) : .clear)
+                        Circle().fill(selected ? Theme.ink : .clear)
                             .overlay(Circle().strokeBorder(Theme.ink.opacity(today && !selected ? 0.7 : 0), lineWidth: 1.5))
                     )
                 Circle().fill(Theme.ink.opacity(busy ? 0.5 : 0)).frame(width: 4, height: 4)
@@ -150,6 +151,8 @@ struct CalendarPanel: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.nido)
+        .accessibilityLabel(d.formatted(date: .complete, time: .omitted))
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 
     /// Picks a day; while an event is open in the editor, moves it there (keeping its time).
@@ -217,7 +220,7 @@ struct CalendarPanel: View {
                             Text("Añadir").font(.system(size: 12, weight: .semibold))
                         }
                         .padding(.horizontal, 10).frame(height: 24)
-                        .background(Capsule().fill(Color.white.opacity(0.45)))
+                        .background(Capsule().fill(Theme.ink.opacity(0.06)))
                     }
                     .buttonStyle(.nido)
                     .help("Añadir un evento este día")
@@ -228,9 +231,9 @@ struct CalendarPanel: View {
                     Text("Conecta Calendario para ver tus eventos.").font(Theme.text(15, .regular))
                         .foregroundStyle(Theme.textSecondary)
                     Button { calendar.requestAccess() } label: {
-                        Text("Conectar").font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
+                        Text("Conectar").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.textInverse)
                             .padding(.horizontal, 14).frame(height: 30)
-                            .background(Capsule().fill(Theme.ink.opacity(0.9)))
+                            .background(Capsule().fill(Theme.ink))
                     }
                     .buttonStyle(.nido)
                 }
@@ -252,7 +255,7 @@ struct CalendarPanel: View {
         Button { if ev.editable { openEditor(EventDraft(ev)) } } label: {
             HStack(alignment: .top, spacing: 10) {
                 Text(ev.isAllDay ? "Todo" : ev.start.formatted(.dateTime.hour().minute().locale(es)))
-                    .font(Theme.dots(13)).foregroundStyle(Theme.text)
+                    .font(Theme.text(12, .medium)).monospacedDigit().foregroundStyle(Theme.text)
                     .frame(width: 46, alignment: .leading).padding(.top, 9)
                 HStack(spacing: 8) {
                     VStack(alignment: .leading, spacing: 3) {
@@ -268,7 +271,7 @@ struct CalendarPanel: View {
                 }
                 .padding(10)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.white.opacity(0.4)))
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white))
             }
             .contentShape(Rectangle())
         }
@@ -299,7 +302,7 @@ struct EventDraft: Equatable {
         original = nil
         title = ""
         let cal = Calendar.current
-        start = cal.isDateInToday(day) ? NidoStore.nextHour()
+        start = cal.isDate(day, inSameDayAs: DesignPreview.now) ? NidoStore.nextHour()
                                        : cal.date(bySettingHour: 10, minute: 0, second: 0, of: day) ?? day
         hasTime = true
         minutes = 60
@@ -336,17 +339,18 @@ struct EventEditor: View {
     }
 
     private func label(_ text: String) -> some View {
-        Text(text).font(Theme.dots(11)).foregroundStyle(Theme.textSecondary)
+        Text(text).font(Theme.text(11, .semibold)).foregroundStyle(Theme.textSecondary)
     }
 
     private func roundButton(_ symbol: String, help: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol).font(.system(size: 11, weight: .bold))
                 .frame(width: 24, height: 24)
-                .background(Circle().fill(Color.white.opacity(0.6)))
+                .background(Circle().fill(Theme.ink.opacity(0.06)))
         }
         .buttonStyle(.nido)
         .help(help)
+        .accessibilityLabel(help)
     }
 
     var body: some View {
@@ -365,35 +369,43 @@ struct EventEditor: View {
                 .font(Theme.text(17, .semibold))
                 .focused($nameFocused)
                 .padding(.horizontal, 10).frame(height: 34)
-                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white.opacity(0.55)))
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.ink.opacity(0.12), lineWidth: 0.75))
                 .onSubmit { save(draft) }
 
-            HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 10) {
+                    if draft.hasTime {
+                        label("HORA").frame(width: 64, alignment: .leading)
+                        roundButton("minus", help: "15 minutos antes") { draft.start.addTimeInterval(-15 * 60) }
+                        Text(draft.start.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute().locale(es)))
+                            .font(.system(size: 15, weight: .medium)).monospacedDigit().frame(minWidth: 52)
+                        roundButton("plus", help: "15 minutos después") { draft.start.addTimeInterval(15 * 60) }
+                    } else {
+                        Text("Sin hora").font(.system(size: 15, weight: .medium))
+                    }
+                    Spacer(minLength: 4)
+                    Button { draft.hasTime.toggle() } label: {
+                        Text("Todo el día").font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(draft.hasTime ? Theme.textSecondary : Theme.textInverse)
+                            .padding(.horizontal, 10).frame(height: 24)
+                            .background(Capsule().fill(draft.hasTime ? Color.white : Theme.ink))
+                    }
+                    .buttonStyle(.nido)
+                    .accessibilityAddTraits(!draft.hasTime ? [.isButton, .isSelected] : .isButton)
+                }
                 if draft.hasTime {
-                    label("HORA")
-                    roundButton("minus", help: "15 minutos antes") { draft.start.addTimeInterval(-15 * 60) }
-                    Text(draft.start.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute().locale(es)))
-                        .font(.system(size: 15, weight: .medium)).monospacedDigit().frame(minWidth: 46)
-                    roundButton("plus", help: "15 minutos después") { draft.start.addTimeInterval(15 * 60) }
-                    Rectangle().fill(Theme.ink.opacity(0.12)).frame(width: 1, height: 20).padding(.horizontal, 2)
-                    label("DURACIÓN")
-                    roundButton("minus", help: "Más corto") { draft.minutes = max(15, draft.minutes - 15) }
-                    Text(length).font(.system(size: 14, weight: .medium)).monospacedDigit().frame(minWidth: 52)
-                    roundButton("plus", help: "Más largo") { draft.minutes += 15 }
-                } else {
-                    Text("Sin hora").font(.system(size: 15, weight: .medium))
+                    HStack(spacing: 10) {
+                        label("DURACIÓN").frame(width: 64, alignment: .leading)
+                        roundButton("minus", help: "Más corto") { draft.minutes = max(15, draft.minutes - 15) }
+                        Text(length).font(.system(size: 14, weight: .medium)).monospacedDigit().frame(minWidth: 52)
+                        roundButton("plus", help: "Más largo") { draft.minutes += 15 }
+                        Spacer(minLength: 0)
+                    }
                 }
-                Spacer(minLength: 4)
-                Button { draft.hasTime.toggle() } label: {
-                    Text("Todo el día").font(.system(size: 12, weight: .semibold))
-                        .foregroundStyle(draft.hasTime ? Theme.textSecondary : .white)
-                        .padding(.horizontal, 10).frame(height: 24)
-                        .background(Capsule().fill(draft.hasTime ? Color.white.opacity(0.45) : Theme.ink.opacity(0.9)))
-                }
-                .buttonStyle(.nido)
             }
-            .padding(.horizontal, 8).frame(height: 40)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white.opacity(0.4)))
+            .padding(8)
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.ink.opacity(0.04)))
 
             Text(failed ? (draft.title.trimmingCharacters(in: .whitespaces).isEmpty ? "Ponle un nombre." : "No se pudo guardar en Calendario.")
                         : "Para cambiar el día, pulsa otro día en el mes.")
@@ -407,9 +419,9 @@ struct EventEditor: View {
                     Button { if confirmDelete { delete(draft) } else { confirmDelete = true } } label: {
                         Label(confirmDelete ? "Sí, borrar" : "Borrar", systemImage: "trash")
                             .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(confirmDelete ? .white : Theme.text)
+                            .foregroundStyle(confirmDelete ? Theme.textInverse : Theme.text)
                             .padding(.horizontal, 12).frame(height: 30)
-                            .background(Capsule().fill(confirmDelete ? Theme.ink.opacity(0.9) : Color.white.opacity(0.45)))
+                            .background(Capsule().fill(confirmDelete ? Theme.ink : Theme.ink.opacity(0.06)))
                     }
                     .buttonStyle(.nido)
                     .help("Borra este evento de Calendario")
@@ -423,9 +435,9 @@ struct EventEditor: View {
                 Button { save(draft) } label: {
                     Label("Guardar", systemImage: "checkmark")
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(Theme.textInverse)
                         .padding(.horizontal, 14).frame(height: 30)
-                        .background(Capsule().fill(Theme.ink.opacity(0.9)))
+                        .background(Capsule().fill(Theme.ink))
                 }
                 .buttonStyle(.nido)
                 .keyboardShortcut(.defaultAction)

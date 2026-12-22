@@ -34,6 +34,10 @@ codesign --force --sign - --identifier app.nido.notch \
   --requirements '=designated => identifier "app.nido.notch"' "$APP"
 echo "Built $APP"
 mkdir -p build && rm -rf build/Nido.app && ditto --noextattr --noqtn "$APP" build/Nido.app
+# File Provider may attach Finder metadata as soon as the bundle reaches Documents.
+# Clean only this generated copy, then verify the exact artifact offered for review.
+xattr -cr build/Nido.app
+codesign --verify --deep --strict build/Nido.app
 
 case "${1:-}" in
   --open)

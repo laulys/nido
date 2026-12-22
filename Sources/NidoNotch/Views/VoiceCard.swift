@@ -4,13 +4,14 @@ import ThinkingOrbsKit
 /// Which orb the Voz card shows. «Nido» is our soft sphere; the rest are the nine dotted
 /// Thinking Orbs (Jakub Antalik, MIT), tinted with Nido's colours or left white.
 enum OrbStyle: String, CaseIterable, Identifiable {
-    case aura, bird, pearl, rings, petals
+    case waveform, aura, bird, pearl, rings, petals
     case nido, breathing, listening, weaving, composing, searching, connecting, solving, working, shaping
 
     var id: String { rawValue }
 
     var name: String {
         switch self {
+        case .waveform: return "Onda"
         case .aura: return "Aura"
         case .bird: return "Pájaro"
         case .pearl: return "Perla"
@@ -54,12 +55,12 @@ enum OrbTint: String, CaseIterable, Identifiable {
     }
 }
 
-/// Voz: a large orb. Tap it and speak; Nido writes it down, turns it into a note and files it.
+/// Voice capture with a quiet waveform by default and optional visual styles.
 /// If it sounds like a task («llamar al cliente a las 5»), it also goes to Hoy.
 struct VoiceCard: View {
     @ObservedObject var voice: VoiceNotes
-    @AppStorage("nido.orb.style") private var styleRaw = OrbStyle.composing.rawValue
-    @AppStorage("nido.orb.tint") private var tintRaw = OrbTint.nido.rawValue
+    @AppStorage("nido.orb.style") private var styleRaw = OrbStyle.waveform.rawValue
+    @AppStorage("nido.orb.tint") private var tintRaw = OrbTint.white.rawValue
 
     private var style: OrbStyle { OrbStyle(rawValue: styleRaw) ?? .nido }
     private var tint: OrbTint { OrbTint(rawValue: tintRaw) ?? .nido }
@@ -70,27 +71,16 @@ struct VoiceCard: View {
     private var listening: Bool { voice.state == .listening }
 
     var body: some View {
-        if style == .aura {
-            // Aura sits on its own pastel ground, with the same grain, corner and handle as every card.
-            let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
-            ZStack(alignment: .top) {
-                AuraGround().clipShape(shape)
-                GrainOverlay(shape: shape)
-                Capsule().fill(Color.white.opacity(0.3)).frame(width: 32, height: 4).padding(.top, 8)
-                content
-            }
-        } else {
-            CardBackground(color: Color(hex: 0x2A2733)) { content }
-        }
+        CardBackground(color: Theme.ink, foreground: Theme.textInverse) { content }
     }
-
 
     private var content: some View {
         Group {
-            // Only the orb, clean, with one quiet line under it: the whole orb is the button.
+            // One recording control with a short instruction or live transcript.
             // The small control at the top right still chooses the orb.
             VStack(spacing: 0) {
                 HStack {
+                    Text("VOZ").font(Theme.dots(17)).foregroundStyle(Theme.textInverse)
                     Spacer()
                     orbMenu
                 }
@@ -116,11 +106,11 @@ struct VoiceCard: View {
                     } else if listening {
                         Text("Te escucho… ↩ para guardar")
                     } else {
-                        Text("Dímelo y yo lo ordeno.")
+                        Text("Dímelo. Revisamos antes de guardar.")
                     }
                 }
                 .font(Theme.text(13, .regular))
-                .foregroundStyle(.white.opacity(style == .aura ? 0.65 : 0.55))
+                .foregroundStyle(Theme.textInverse)
                 .multilineTextAlignment(.center)
                 .frame(height: 40)
             }
@@ -166,7 +156,7 @@ struct VoiceCard: View {
     /// Pick the orb and its colour.
     private var orbMenu: some View {
         Menu {
-            Picker("Orbe", selection: $styleRaw) {
+            Picker("Visualización de voz", selection: $styleRaw) {
                 ForEach(OrbStyle.allCases) { Text($0.name).tag($0.rawValue) }
             }
             .pickerStyle(.inline)
@@ -187,8 +177,8 @@ struct VoiceCard: View {
         .menuIndicator(.hidden)
         .fixedSize()
         .environment(\.colorScheme, .dark)
-        .help("Elegir el orbe")
-        .accessibilityLabel("Elegir el orbe")
+        .help("Elegir visualización de voz")
+        .accessibilityLabel("Elegir visualización de voz")
     }
 }
 
@@ -202,6 +192,7 @@ struct OrbView: View {
 
     var body: some View {
         switch style {
+        case .waveform: VoiceWaveform(level: level, listening: listening, saving: saving)
         case .aura: AuraOrb(level: level, listening: listening, size: 150)
         case .bird: BirdOrb(level: level, listening: listening)
         case .pearl: PearlOrb(level: level, listening: listening)
@@ -273,5 +264,35 @@ struct OrbPressStyle: ButtonStyle {
             .brightness(configuration.isPressed ? -0.06 : (hovering ? 0.04 : 0))
             .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
             .animation(.easeOut(duration: 0.15), value: hovering)
+    }
+}
+
+
+/// The default voice control mirrors the mobile recorder. Level is supplied by the actual mic;
+/// there is no decorative idle loop. Existing orb choices remain available in the menu.
+struct VoiceWaveform: View {
+    var level: CGFloat
+    var listening: Bool
+    var saving: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private let heights: [CGFloat] = [12, 22, 38, 58, 34, 74, 46, 26, 48, 30, 14]
+
+    var body: some View {
+        ZStack {
+            Circle().fill(Theme.pearl.opacity(0.06))
+                .overlay(Circle().strokeBorder(Theme.pearl.opacity(0.14), lineWidth: 0.7))
+            if saving {
+                ProgressView().controlSize(.small).tint(Theme.textInverse)
+            } else {
+                HStack(spacing: 5) {
+                    ForEach(heights.indices, id: \.self) { i in
+                        Capsule().fill(Theme.textInverse)
+                            .frame(width: 4, height: listening ? heights[i] * (0.35 + min(max(level, 0), 1) * 0.9) : heights[i] * 0.44)
+                    }
+                }
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.12), value: level)
+            }
+        }
+        .accessibilityHidden(true)
     }
 }

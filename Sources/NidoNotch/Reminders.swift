@@ -35,12 +35,13 @@ final class RemindersModel: ObservableObject {
     /// The Reminders lists, used as projects.
     @Published private(set) var lists: [List] = []
 
-    private let store = EKEventStore()
+    private lazy var store = EKEventStore()
     private var watcher: Timer?
     private var changeObserver: NSObjectProtocol?
     private var alerted = Set<String>()
 
     init() {
+        if DesignPreview.isActive { access = .granted; refresh(); return }
         if Demo.isOn { access = .granted; start(); return }
         switch EKEventStore.authorizationStatus(for: .reminder) {
         case .fullAccess: access = .granted; start()
@@ -50,6 +51,7 @@ final class RemindersModel: ObservableObject {
     }
 
     func requestAccess() {
+        guard !DesignPreview.isActive else { return }
         store.requestFullAccessToReminders { [weak self] granted, _ in
             DispatchQueue.main.async {
                 self?.access = granted ? .granted : .denied
@@ -59,6 +61,7 @@ final class RemindersModel: ObservableObject {
     }
 
     private func start() {
+        guard !DesignPreview.isActive else { return }
         syncNow()
         // Something changed in Reminders (on the iPhone, the Watch or the Mac): drop what this
         // store remembers and read everything again, so the notch shows the new version.
@@ -77,6 +80,7 @@ final class RemindersModel: ObservableObject {
 
     /// For testing: writes each open reminder Nido shows, with its date, list and account.
     func logShown() {
+        guard !DesignPreview.isActive else { return }
         let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd HH:mm"
         for item in todo {
             let r = reminder(item)
@@ -103,6 +107,7 @@ final class RemindersModel: ObservableObject {
     /// Asks iCloud for the latest (the Mac does not always fetch it while the Reminders app is
     /// closed) and reads the lists again. Runs every 15 s and whenever the notch opens.
     func syncNow() {
+        if DesignPreview.isActive { refresh(); return }
         guard access == .granted else { return }
         if Demo.isOn { refresh(); return }
         store.refreshSourcesIfNecessary()
@@ -110,6 +115,12 @@ final class RemindersModel: ObservableObject {
     }
 
     func refresh() {
+        if DesignPreview.isActive {
+            todo = DesignPreview.reminders
+            done = DesignPreview.completedReminders
+            lists = [List(id: "preview-work", title: "Trabajo"), List(id: "preview-ideas", title: "Ideas")]
+            return
+        }
         guard access == .granted else { return }
         if Demo.isOn {
             todo = [
@@ -167,7 +178,8 @@ final class RemindersModel: ObservableObject {
     }
 
     private func reminder(_ item: Item) -> EKReminder? {
-        store.calendarItem(withIdentifier: item.id) as? EKReminder
+        guard !DesignPreview.isActive else { return nil }
+        return store.calendarItem(withIdentifier: item.id) as? EKReminder
     }
 
     // MARK: Actions
@@ -175,6 +187,7 @@ final class RemindersModel: ObservableObject {
     /// Adds a reminder to the default list. With a time it also rings on the iPhone.
     @discardableResult
     func add(_ title: String, due: Date? = nil, hasTime: Bool = true) -> Bool {
+        guard !DesignPreview.isActive else { return false }
         guard access == .granted else { return false }
         let r = EKReminder(eventStore: store)
         r.title = title
@@ -249,6 +262,7 @@ final class RemindersModel: ObservableObject {
     /// most important first, 30 minutes each, from now until 20:00. Returns how many were placed.
     @discardableResult
     func planDay(busy: [(start: Date, end: Date)], minutes: Int = 30) -> Int {
+        guard !DesignPreview.isActive else { return 0 }
         let cal = Calendar.current
         let now = Date()
         let dayEnd = cal.date(bySettingHour: 20, minute: 0, second: 0, of: now)!
@@ -280,6 +294,7 @@ final class RemindersModel: ObservableObject {
     /// «Cerrar el día»: everything still open today moves to tomorrow. Returns how many moved.
     @discardableResult
     func wrapUp() -> Int {
+        guard !DesignPreview.isActive else { return 0 }
         let cal = Calendar.current
         let tomorrow = cal.date(byAdding: .day, value: 1, to: cal.startOfDay(for: Date()))!
         var moved = 0

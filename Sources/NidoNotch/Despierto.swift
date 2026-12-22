@@ -49,6 +49,7 @@ final class DespiertoModel: ObservableObject {
     private var timer: Timer?
 
     init() {
+        if DesignPreview.isActive { now = DesignPreview.now; return }
         startDate = UserDefaults.standard.object(forKey: "despierto.startDate") as? Date
         endDate = UserDefaults.standard.object(forKey: "despierto.endDate") as? Date
         recoverWatchdog()
@@ -81,6 +82,7 @@ final class DespiertoModel: ObservableObject {
     // MARK: Actions
 
     func start(minutes: Int?) {
+        guard !DesignPreview.isActive else { return }
         errorMessage = nil
         if let battery = DespiertoSystem.battery(), Self.batteryTooLow(battery) {
             errorMessage = "Queda un \(battery.percent) % de batería. Enchufa el Mac para activarlo."
@@ -102,6 +104,7 @@ final class DespiertoModel: ObservableObject {
     }
 
     func stop() {
+        guard !DesignPreview.isActive else { return }
         errorMessage = nil
         if !DespiertoSystem.sudoPmset(0) {
             guard runAsAdmin(Self.setupScript(value: 0), prompt: Self.setupPrompt) else { return }
@@ -227,6 +230,7 @@ final class DespiertoModel: ObservableObject {
     // MARK: Reading the system
 
     func refresh() {
+        guard !DesignPreview.isActive else { return }
         isAwake = DespiertoSystem.sleepDisabled()
         if isAwake, FileManager.default.fileExists(atPath: Self.activeMark.path), !watchdogAlive {
             recoverWatchdog()

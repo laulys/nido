@@ -1,0 +1,289 @@
+{
+  "schema_version": "1.0",
+  "project": "Nido Notch",
+  "research_type": "investigacion secundaria exploratoria de mensajes publicos",
+  "accessed_at_utc": "2026-12-22T15:57:10Z",
+  "language": "es",
+  "source_languages": [
+    "en"
+  ],
+  "scope": "Señales cualitativas sobre capturar, mantener el contexto, dispersión y recuperación. No valida Nido ni una interfaz notch.",
+  "method": {
+    "sampling": "Selección intencional de seis intervenciones públicas en seis hilos distintos: cinco de Reddit y uno de Obsidian Forum. Cuatro evidencias principales, un contrapunto y un apoyo móvil.",
+    "verification": "Se abrió la página original de cada intervención y se contrastó el extracto literal. En Reddit algunas fechas absolutas provienen de la representación indexada; se conserva su procedencia y la etiqueta visible en la página.",
+    "queries": [
+      "notes scattered chats pages Reddit",
+      "notes buried Obsidian Reddit",
+      "mac notes always on top command tab webinar",
+      "saved bookmarks never opened again",
+      "quick capture mobile friction Obsidian forum",
+      "menu bar capture Apple Notes only takes a moment"
+    ],
+    "exclusions": "No se usan discursos promocionales de creadores como evidencia principal, votos como medida de importancia ni estimaciones personales como métricas.",
+    "limitations": [
+      "Muestra de conveniencia en comunidades de productividad, en inglés y con autoselección; no representativa.",
+      "No hubo entrevistas, contacto con autores ni observación de sus tareas; identidad, autenticidad y afiliación no verificadas.",
+      "Los mensajes pueden editarse o eliminarse. Las fechas relativas son etiquetas del render obtenido.",
+      "Las citas no proceden de participantes de Nido original ni de una prueba de Nido Notch.",
+      "No se encontró en esta selección evidencia suficiente para afirmar pérdida técnica de archivos.",
+      "No se puede inferir frecuencia poblacional, causalidad ni eficacia de una solución a partir de estos relatos."
+    ]
+  },
+  "records": [
+    {
+      "id": "C01",
+      "role": "core",
+      "theme": "fragmentacion",
+      "title": "All my notes are so scattered",
+      "platform": "Reddit",
+      "community": "r/ProductivityApps",
+      "author_public_handle": "Competitive-Ear-6722",
+      "source_type": "publicacion inicial",
+      "source_url": "https://www.reddit.com/r/ProductivityApps/comments/1sd70ic/all_my_notes_are_so_scattered/",
+      "thread_url": "https://www.reddit.com/r/ProductivityApps/comments/1sd70ic/all_my_notes_are_so_scattered/",
+      "date": {
+        "iso": "2026-04-05",
+        "basis": "Fecha absoluta visible en resultado indexado; la página original abierta muestra «9mo ago». No se verificó un timestamp de la API.",
+        "primary_page_label": "9mo ago"
+      },
+      "quote_original": "everything is muddled up split across chats and pages and I am just wasting time",
+      "translation_es": "todo está mezclado y repartido entre chats y páginas, y solo estoy perdiendo el tiempo",
+      "context": "La persona usa Notion para sus notas y GPT para discutirlas y refinarlas. Pide consejo porque la información queda repartida.",
+      "interpretation": "La dificultad descrita se refiere a continuar un trabajo distribuido entre destinos, no únicamente a escribir una nota.",
+      "design_question": "¿Una entrada breve y un destino de guardado comprensible reducen la dispersión o añaden otro lugar que recordar?",
+      "limits": [
+        "Autoinforme individual; no observación de su flujo ni medición de tiempo.",
+        "No describe Nido ni una interfaz notch.",
+        "El hilo contiene recomendaciones y promociones de terceros; no se usan como prueba de eficacia."
+      ],
+      "verified_original": true,
+      "visible_affiliation_in_selected_message": "No declara una relación comercial en el mensaje seleccionado.",
+      "portfolio_heading": "Entre chats y páginas",
+      "portfolio_attribution": "Comentario público · r/ProductivityApps · abril de 2026",
+      "quote_word_count": 15
+    },
+    {
+      "id": "C02",
+      "role": "core",
+      "theme": "recuperacion",
+      "title": "Need a genius notes app",
+      "platform": "Reddit",
+      "community": "r/ProductivityApps",
+      "author_public_handle": "Sensitive_Air5562",
+      "source_type": "respuesta de la persona autora del hilo",
+      "source_url": "https://www.reddit.com/r/ProductivityApps/comments/1nbf1fp/comment/nd3ewia/",
+      "thread_url": "https://www.reddit.com/r/ProductivityApps/comments/1nbf1fp/need_a_genius_notes_app/",
+      "date": {
+        "iso": "2025-09-08",
+        "basis": "Fecha absoluta visible en resultado indexado; la página original abierta muestra «1y ago». No se verificó un timestamp de la API.",
+        "primary_page_label": "1y ago"
+      },
+      "quote_original": "I really tried obsidian but eventually my notes get buried inevitably.",
+      "translation_es": "De verdad probé Obsidian, pero al final mis notas terminan enterradas inevitablemente.",
+      "context": "Busca un lugar para técnicas y aprendizajes que permita volver a ver las notas. En el mensaje inicial contrapone una interfaz agradable y la posibilidad de reencontrar contenido.",
+      "interpretation": "Guardar contenido no garantiza que después siga siendo visible o recuperable para quien lo creó.",
+      "design_question": "¿La persona puede reencontrar una captura más tarde y entender dónde quedó guardada?",
+      "limits": [
+        "«Enterradas» describe visibilidad y recuperación percibidas; no borrado ni pérdida técnica de datos.",
+        "No se conoce su configuración, volumen de notas ni estrategia de búsqueda.",
+        "No demuestra que cambiar la estética o crear otra app resuelva el problema."
+      ],
+      "verified_original": true,
+      "visible_affiliation_in_selected_message": "No declara una relación comercial en el mensaje seleccionado.",
+      "portfolio_heading": "Guardar no basta",
+      "portfolio_attribution": "Comentario público · r/ProductivityApps · septiembre de 2025",
+      "quote_word_count": 11
+    },
+    {
+      "id": "C03",
+      "role": "core",
+      "theme": "interrupcion",
+      "title": "Note Taking APP which always stays on the Top ?",
+      "platform": "Reddit",
+      "community": "r/macapps",
+      "author_public_handle": "jooeey03",
+      "source_type": "publicacion inicial",
+      "source_url": "https://www.reddit.com/r/macapps/comments/1eqffmf/note_taking_app_which_always_stays_on_the_top/",
+      "thread_url": "https://www.reddit.com/r/macapps/comments/1eqffmf/note_taking_app_which_always_stays_on_the_top/",
+      "date": {
+        "iso": null,
+        "basis": "La página original abierta solo muestra la fecha relativa «2y ago». No se asigna un día exacto.",
+        "primary_page_label": "2y ago"
+      },
+      "quote_original": "I do not wish to toggle command + Tab all the time.",
+      "translation_es": "No quiero estar alternando con Command + Tab todo el tiempo.",
+      "context": "Quiere tomar notas durante un webinar con una ventana por encima del contenido que está siguiendo.",
+      "interpretation": "En esta tarea, alternar repetidamente entre el contenido y la herramienta de notas es una molestia explícita.",
+      "design_question": "¿Se puede capturar y volver al webinar sin perder el contexto, tanto con teclado como con puntero?",
+      "limits": [
+        "Es un escenario concreto de webinar, no una preferencia universal.",
+        "Las respuestas proponen funciones existentes de Apple Notes y otras herramientas; el hilo no prueba una necesidad de otra app.",
+        "No demuestra que el borde superior sea descubrible ni que una apertura automática resulte menos intrusiva."
+      ],
+      "verified_original": true,
+      "visible_affiliation_in_selected_message": "No declara una relación comercial en el mensaje seleccionado.",
+      "portfolio_heading": "Seguir donde estabas",
+      "portfolio_attribution": "Publicación pública · r/macapps · fecha relativa: hace 2 años",
+      "quote_word_count": 12
+    },
+    {
+      "id": "C04",
+      "role": "core",
+      "theme": "guardado_sin_revisita",
+      "title": "Do you actually go back to what you bookmark?",
+      "platform": "Reddit",
+      "community": "r/BookmarkManagers",
+      "author_public_handle": "BraveResolution1817",
+      "source_type": "comentario de respuesta",
+      "source_url": "https://www.reddit.com/r/BookmarkManagers/comments/1yl579f/comment/19u6xths8un9h/",
+      "thread_url": "https://www.reddit.com/r/BookmarkManagers/comments/1yl579f/do_you_actually_go_back_to_what_you_bookmark_ive/",
+      "date": {
+        "iso": "2026-12-16",
+        "basis": "Fecha absoluta visible junto al comentario en resultado indexado; la página original abierta muestra «6d ago».",
+        "primary_page_label": "6d ago"
+      },
+      "quote_original": "Most of what I save never gets opened again either.",
+      "translation_es": "La mayoría de lo que guardo tampoco vuelve a abrirse.",
+      "context": "Distingue material de referencia, que busca cuando lo necesita, y lecturas que sí quiere retomar. Estas últimas las coloca en una superficie que ya ve; los recordatorios le resultarían insistentes.",
+      "interpretation": "El valor de una captura depende de su uso posterior y del contexto de regreso. Más avisos no son automáticamente mejores.",
+      "design_question": "¿La persona quiere recuperar algo cuando lo busca, revisarlo por iniciativa propia o recibir un aviso? ¿Qué interrupciones considera aceptables?",
+      "limits": [
+        "El hilo fue iniciado por alguien que desarrolla una extensión: las preguntas y el reclutamiento tienen sesgo de producto.",
+        "El comentario seleccionado no declara ser del creador, pero no se verificó identidad ni afiliación.",
+        "Se excluye la estimación numérica informal del comentario; no constituye una tasa medida.",
+        "Habla de enlaces guardados, no de archivos locales ni de Nido."
+      ],
+      "verified_original": true,
+      "visible_affiliation_in_selected_message": "No declara una relación comercial; responde a un hilo de investigación de un creador de producto.",
+      "portfolio_heading": "Lo guardado que no vuelve",
+      "portfolio_attribution": "Comentario público · r/BookmarkManagers · diciembre de 2026",
+      "quote_word_count": 10
+    },
+    {
+      "id": "C05",
+      "role": "counterexample",
+      "theme": "habitos_existentes",
+      "title": "I kept losing thoughts mid-task, so I built a menu-bar app that saves them in one keystroke",
+      "platform": "Reddit",
+      "community": "r/macapps",
+      "author_public_handle": "wnzojkos",
+      "source_type": "comentario de respuesta",
+      "source_url": "https://www.reddit.com/r/macapps/comments/1ulqo5f/comment/ov6g7p6/",
+      "thread_url": "https://www.reddit.com/r/macapps/comments/1ulqo5f/i_kept_losing_thoughts_midtask_so_i_built_a/",
+      "date": {
+        "iso": "2026-07-02",
+        "basis": "Fecha absoluta visible junto al comentario en resultado indexado; la página original abierta muestra «6mo ago». No se verificó un timestamp de la API.",
+        "primary_page_label": "6mo ago"
+      },
+      "quote_original": "it only takes a moment to open Apple Notes.",
+      "translation_es": "solo me lleva un momento abrir Apple Notes.",
+      "context": "Explica que ya domina Cmd+Tab y que también usa Raycast Notes mientras trabaja en otras apps. Responde a la presentación comercial de otra herramienta de captura.",
+      "interpretation": "Algunas personas ya tienen una rutina suficiente. Una superficie nueva debe demostrar su utilidad frente a ese hábito.",
+      "design_question": "¿Qué mejora aporta Nido frente al flujo habitual de cada participante, y para quién no aporta una mejora?",
+      "limits": [
+        "Es una respuesta en un hilo promocional; no se toma el discurso comercial del autor como evidencia.",
+        "El tiempo es una apreciación, no una medición comparativa.",
+        "No se verificaron las prestaciones actuales de las apps citadas; se recoge exclusivamente el relato."
+      ],
+      "verified_original": true,
+      "visible_affiliation_in_selected_message": "No declara una relación comercial en el comentario seleccionado.",
+      "portfolio_heading": "También hay hábitos que funcionan",
+      "portfolio_attribution": "Comentario público · r/macapps · julio de 2026",
+      "quote_word_count": 9
+    },
+    {
+      "id": "C06",
+      "role": "supporting_mobile",
+      "theme": "friccion_captura",
+      "title": "A Workflow to quickly capture ideas on mobile — post 15",
+      "platform": "Obsidian Forum",
+      "community": "Feature archive",
+      "author_public_handle": "alikhatibak",
+      "source_type": "peticion de funcionalidad",
+      "source_url": "https://forum.obsidian.md/t/a-workflow-to-quickly-capture-ideas-on-mobile/55207/15",
+      "thread_url": "https://forum.obsidian.md/t/a-workflow-to-quickly-capture-ideas-on-mobile/55207",
+      "date": {
+        "iso": "2024-06-11",
+        "basis": "Fecha y hora visibles en el mensaje original: June 11, 2024, 2:25am; zona horaria no especificada en la vista.",
+        "primary_page_label": "June 11, 2024, 2:25am"
+      },
+      "quote_original": "Quick capture on obsidian mobile has been a bit of a high friction task for me",
+      "translation_es": "La captura rápida en Obsidian móvil me ha resultado una tarea con bastante fricción",
+      "context": "Relaciona esa fricción con el tiempo de apertura y las distracciones del móvil, y solicita un acceso de captura más directo.",
+      "interpretation": "Aporta una señal adicional sobre el esfuerzo previo a escribir, en un contexto móvil.",
+      "design_question": "¿Qué pasos previos a introducir el contenido hacen que una persona abandone una captura?",
+      "limits": [
+        "Habla de móvil y de una petición de 2024; no describe un Mac ni valida trasladar la solución al notch.",
+        "Las propuestas sobre APIs y versiones de iOS se consideran contexto histórico, no prestaciones actuales verificadas.",
+        "No se traslada su autodescripción personal a una segmentación clínica ni a promesas de accesibilidad."
+      ],
+      "verified_original": true,
+      "visible_affiliation_in_selected_message": "No declara una relación comercial en el mensaje seleccionado.",
+      "portfolio_heading": "La fricción empieza antes de escribir",
+      "portfolio_attribution": "Mensaje público · Obsidian Forum · junio de 2024",
+      "quote_word_count": 16
+    }
+  ],
+  "portfolio_use": {
+    "section_label": "Señales de investigación secundaria · comunidades públicas",
+    "opening": "Durante el rediseño de Nido Notch, revisamos relatos públicos sobre capturar y recuperar información. Encontramos ejemplos de dispersión entre herramientas, notas que quedan enterradas y cambios de ventana que molestan durante una tarea. Son señales para formular preguntas, no una validación de Nido Notch.",
+    "core_order": [
+      "C03",
+      "C01",
+      "C02",
+      "C04"
+    ],
+    "caution": "No todas las personas necesitan otra forma de capturar: un comentario describe que su rutina con Apple Notes ya le resulta suficiente. La prueba debe compararse con el hábito existente.",
+    "next_question": "¿Puede Nido ayudar a capturar y recuperar algo con menos esfuerzo, sin añadir otra fuente de interrupción?",
+    "attribution_rule": "Mostrar comunidad, periodo disponible y enlace. Si se usa español, indicar «traducción propia» y mantener el original accesible.",
+    "not_allowed_claims": [
+      "Usuarios de Nido dijeron…",
+      "La investigación validó el notch.",
+      "La mayoría de usuarios pierde sus notas.",
+      "Nido reduce el tiempo de captura en X%.",
+      "Estos comentarios prueban demanda de una nueva app.",
+      "Los usuarios pierden archivos por cambiar de aplicación."
+    ]
+  },
+  "validation_questions": [
+    {
+      "topic": "Captura y retorno",
+      "task": "Durante una tarea breve de lectura o vídeo, registrar una idea y volver al punto anterior; comparar con el método habitual.",
+      "observe": [
+        "Cómo descubre la entrada",
+        "Pasos y tiempo observados sin prometer reducción",
+        "Errores y pérdida de contexto",
+        "Interrupción percibida"
+      ]
+    },
+    {
+      "topic": "Destino y recuperación",
+      "task": "Guardar una captura y recuperarla más tarde, dejando un intervalo entre tareas.",
+      "observe": [
+        "Comprensión del destino",
+        "Capacidad de reencontrarla",
+        "Estrategia de búsqueda",
+        "Necesidad de contexto adicional"
+      ]
+    },
+    {
+      "topic": "Acceso alternativo",
+      "task": "Repetir con teclado y en una pantalla sin notch.",
+      "observe": [
+        "Descubribilidad",
+        "Foco de teclado y salida",
+        "Disponibilidad sin hardware notch",
+        "Conflictos con atajos existentes"
+      ]
+    },
+    {
+      "topic": "Utilidad frente al hábito",
+      "task": "Dejar elegir entre Nido y la herramienta habitual después de completar ambas tareas.",
+      "observe": [
+        "Razones de preferencia",
+        "Situaciones donde Nido sobra",
+        "Avisos o aperturas no deseados"
+      ]
+    }
+  ]
+}

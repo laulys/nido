@@ -81,7 +81,10 @@ final class CanvasModel: ObservableObject {
 
     var isToday: Bool { Calendar.current.isDateInToday(day) }
 
-    init() { load() }
+    init() {
+        if DesignPreview.isActive { day = DesignPreview.calendar.startOfDay(for: DesignPreview.now); return }
+        load()
+    }
 
     // MARK: Days
 
@@ -101,6 +104,7 @@ final class CanvasModel: ObservableObject {
     }
 
     private func load() {
+        guard !DesignPreview.isActive else { return }
         defer { cascade = items.count }
         guard let data = try? Data(contentsOf: boardFile) else { items = []; return }
         // Item by item: one it cannot read is skipped, the rest of the board stays.
@@ -134,6 +138,7 @@ final class CanvasModel: ObservableObject {
     }
 
     func saveNow() {
+        guard !DesignPreview.isActive else { return }
         saveWork?.cancel()
         // An empty day that was only looked at leaves nothing behind.
         if items.isEmpty && !FileManager.default.fileExists(atPath: boardFile.path) { return }

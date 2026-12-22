@@ -1,0 +1,46 @@
+import SwiftUI
+
+/// Approved Nido compact mark, exported from Figma component 1282:1504.
+struct NidoMark: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: 8.22288, y: 89.8497))
+        p.addCurve(to: CGPoint(x: 0, y: 60.2842), control1: CGPoint(x: 3.13841, y: 83.3715), control2: CGPoint(x: 0, y: 73.233))
+        p.addLine(to: CGPoint(x: 0, y: 35.7604))
+        p.addCurve(to: CGPoint(x: 9.68894, y: 9.86036), control1: CGPoint(x: 0, y: 24.9714), control2: CGPoint(x: 3.73956, y: 16.0765))
+        p.addCurve(to: CGPoint(x: 33.3434, y: 0), control1: CGPoint(x: 15.6385, y: 3.64403), control2: CGPoint(x: 23.8828, y: 0))
+        p.addCurve(to: CGPoint(x: 42.1241, y: 1.24574), control1: CGPoint(x: 36.6958, y: 0), control2: CGPoint(x: 39.5697, y: 0.43802))
+        p.addCurve(to: CGPoint(x: 49.075, y: 4.827), control1: CGPoint(x: 44.6788, y: 2.05353), control2: CGPoint(x: 46.9389, y: 3.23331))
+        p.addCurve(to: CGPoint(x: 60.9427, y: 19.7921), control1: CGPoint(x: 53.3393, y: 8.00846), control2: CGPoint(x: 57.1526, y: 12.9609))
+        p.addLine(to: CGPoint(x: 60.9173, y: 19.7457))
+        p.addLine(to: CGPoint(x: 76.7184, y: 49.016))
+        p.addLine(to: CGPoint(x: 76.7709, y: 49.1105))
+        p.addCurve(to: CGPoint(x: 80.7743, y: 53.6173), control1: CGPoint(x: 77.8234, y: 50.9548), control2: CGPoint(x: 79.1103, y: 52.5065))
+        p.addCurve(to: CGPoint(x: 86.9927, y: 54.8438), control1: CGPoint(x: 82.4181, y: 54.7146), control2: CGPoint(x: 84.6529, y: 55.4295))
+        p.addCurve(to: CGPoint(x: 90.0229, y: 53.2292), control1: CGPoint(x: 88.1352, y: 54.5578), control2: CGPoint(x: 89.1847, y: 53.9753))
+        p.addCurve(to: CGPoint(x: 91.9529, y: 50.6661), control1: CGPoint(x: 90.8617, y: 52.4827), control2: CGPoint(x: 91.4889, y: 51.5954))
+        p.addCurve(to: CGPoint(x: 93.2264, y: 44.4624), control1: CGPoint(x: 92.88, y: 48.8096), control2: CGPoint(x: 93.2264, y: 46.7378))
+        p.addLine(to: CGPoint(x: 93.2264, y: 10.1503))
+        p.addCurve(to: CGPoint(x: 101.449, y: 39.7158), control1: CGPoint(x: 98.3109, y: 16.6285), control2: CGPoint(x: 101.449, y: 26.767))
+        p.addLine(to: CGPoint(x: 101.449, y: 64.2396))
+        p.addCurve(to: CGPoint(x: 91.7603, y: 90.1396), control1: CGPoint(x: 101.449, y: 75.0286), control2: CGPoint(x: 97.7097, y: 83.9235))
+        p.addCurve(to: CGPoint(x: 68.1058, y: 100), control1: CGPoint(x: 85.8108, y: 96.356), control2: CGPoint(x: 77.5665, y: 100))
+        p.addCurve(to: CGPoint(x: 59.3251, y: 98.7543), control1: CGPoint(x: 64.7535, y: 100), control2: CGPoint(x: 61.8796, y: 99.562))
+        p.addCurve(to: CGPoint(x: 52.3743, y: 95.173), control1: CGPoint(x: 56.7705, y: 97.9465), control2: CGPoint(x: 54.5104, y: 96.7667))
+        p.addCurve(to: CGPoint(x: 40.5066, y: 80.2079), control1: CGPoint(x: 48.11, y: 91.9915), control2: CGPoint(x: 44.2967, y: 87.0391))
+        p.addLine(to: CGPoint(x: 40.532, y: 80.2543))
+        p.addLine(to: CGPoint(x: 24.7309, y: 50.984))
+        p.addLine(to: CGPoint(x: 24.6784, y: 50.8895))
+        p.addCurve(to: CGPoint(x: 20.675, y: 46.3827), control1: CGPoint(x: 23.6259, y: 49.0452), control2: CGPoint(x: 22.339, y: 47.4935))
+        p.addCurve(to: CGPoint(x: 14.4566, y: 45.1562), control1: CGPoint(x: 19.0312, y: 45.2854), control2: CGPoint(x: 16.7964, y: 44.5705))
+        p.addCurve(to: CGPoint(x: 11.4263, y: 46.7708), control1: CGPoint(x: 13.3141, y: 45.4422), control2: CGPoint(x: 12.2645, y: 46.0247))
+        p.addCurve(to: CGPoint(x: 9.49637, y: 49.3339), control1: CGPoint(x: 10.5876, y: 47.5173), control2: CGPoint(x: 9.96037, y: 48.4046))
+        p.addCurve(to: CGPoint(x: 8.22288, y: 55.5376), control1: CGPoint(x: 8.56931, y: 51.1904), control2: CGPoint(x: 8.22288, y: 53.2622))
+        p.addLine(to: CGPoint(x: 8.22288, y: 89.8497))
+        p.closeSubpath()
+        let scale = min(rect.width / 101.449, rect.height / 100)
+        return p.applying(CGAffineTransform(scaleX: scale, y: scale))
+            .offsetBy(dx: (rect.width - 101.449 * scale) / 2,
+                      dy: (rect.height - 100 * scale) / 2)
+    }
+}

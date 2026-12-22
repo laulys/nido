@@ -24,9 +24,10 @@ final class CalendarModel: ObservableObject {
 
     enum Access { case unknown, granted, denied }
 
-    private let store = EKEventStore()
+    private lazy var store = EKEventStore()
 
     init() {
+        if DesignPreview.isActive { access = .granted; refresh(); return }
         if Demo.isOn { access = .granted; refresh(); return }
         switch EKEventStore.authorizationStatus(for: .event) {
         case .fullAccess: access = .granted; refresh()
@@ -39,6 +40,7 @@ final class CalendarModel: ObservableObject {
     }
 
     func requestAccess(then done: ((Bool) -> Void)? = nil) {
+        guard !DesignPreview.isActive else { done?(false); return }
         store.requestFullAccessToEvents { [weak self] granted, _ in
             DispatchQueue.main.async {
                 self?.access = granted ? .granted : .denied
@@ -49,6 +51,11 @@ final class CalendarModel: ObservableObject {
     }
 
     func refresh() {
+        if DesignPreview.isActive {
+            events = DesignPreview.events
+            busyDays = Set(events.map { DesignPreview.calendar.component(.day, from: $0.start) })
+            return
+        }
         if Demo.isOn {
             events = [
                 Event(id: "demo-a", title: "Revisión de diseño", start: Demo.today(11), end: Demo.today(11, 30),
@@ -92,6 +99,7 @@ final class CalendarModel: ObservableObject {
     /// without one it is an all-day event.
     @discardableResult
     func add(title: String, start: Date, hasTime: Bool, minutes: Int = 60) -> Bool {
+        guard !DesignPreview.isActive else { return false }
         guard access == .granted, let calendar = store.defaultCalendarForNewEvents else { return false }
         let ev = EKEvent(eventStore: store)
         ev.calendar = calendar
@@ -116,6 +124,7 @@ final class CalendarModel: ObservableObject {
 
     /// Every event of one day (all-day ones first), for the big calendar.
     func events(on day: Date) -> [Event] {
+        if DesignPreview.isActive { return events.filter { DesignPreview.calendar.isDate($0.start, inSameDayAs: day) } }
         guard access == .granted else { return [] }
         let cal = Calendar.current
         let start = cal.startOfDay(for: day)
@@ -142,6 +151,7 @@ final class CalendarModel: ObservableObject {
     /// Changes the name, day, time or length of one event (only this occurrence if it repeats).
     @discardableResult
     func update(_ event: Event, title: String, start: Date, hasTime: Bool, minutes: Int) -> Bool {
+        guard !DesignPreview.isActive else { return false }
         guard access == .granted, let ev = find(event) else { return false }
         ev.title = title
         ev.isAllDay = !hasTime
@@ -162,6 +172,7 @@ final class CalendarModel: ObservableObject {
     /// Deletes one event (only this occurrence if it repeats).
     @discardableResult
     func delete(_ event: Event) -> Bool {
+        guard !DesignPreview.isActive else { return false }
         guard access == .granted, let ev = find(event) else { return false }
         do {
             try store.remove(ev, span: .thisEvent, commit: true)
@@ -176,6 +187,10 @@ final class CalendarModel: ObservableObject {
 
     /// Days of a month that have at least one event.
     func busyDays(inMonthOf day: Date) -> Set<Int> {
+        if DesignPreview.isActive {
+            return Set(events.filter { DesignPreview.calendar.isDate($0.start, equalTo: day, toGranularity: .month) }
+                .map { DesignPreview.calendar.component(.day, from: $0.start) })
+        }
         guard access == .granted else { return [] }
         let cal = Calendar.current
         guard let month = cal.dateInterval(of: .month, for: day) else { return [] }
@@ -184,7 +199,7 @@ final class CalendarModel: ObservableObject {
     }
 
     /// The next event that has not finished yet.
-    var next: Event? { events.first { $0.end > Date() } }
+    var next: Event? { events.first { $0.end > DesignPreview.now } }
 
     /// Finds a Meet, Zoom, Teams or FaceTime link in the event.
     private static func meetingURL(in event: EKEvent) -> URL? {

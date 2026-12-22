@@ -36,6 +36,11 @@ final class Workspace: ObservableObject {
     @Published var hidden: Set<CardKind> { didSet { save() } }
 
     init() {
+        if DesignPreview.isActive {
+            order = Self.defaultOrder
+            hidden = []
+            return
+        }
         let d = UserDefaults.standard
         let saved = (d.string(forKey: "nido.cards.order") ?? "").split(separator: ",").compactMap { CardKind(rawValue: String($0)) }
         // Keep any card added in a later version.
@@ -59,6 +64,7 @@ final class Workspace: ObservableObject {
     }
 
     private func save() {
+        guard !DesignPreview.isActive else { return }
         let d = UserDefaults.standard
         d.set(order.map(\.rawValue).joined(separator: ","), forKey: "nido.cards.order")
         d.set(hidden.map(\.rawValue).sorted().joined(separator: ","), forKey: "nido.cards.hidden")
@@ -87,12 +93,13 @@ struct CustomizeView: View {
 private struct RowLabel: View {
     let icon: String
     let title: String
+    var foreground: Color = Theme.text
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: icon).font(.system(size: 14, weight: .medium)).frame(width: 20)
             Text(title).font(Theme.text(15, .medium))
         }
-        .foregroundStyle(Theme.text)
+        .foregroundStyle(foreground)
     }
 }
 
@@ -100,22 +107,22 @@ private struct RowLabel: View {
 struct NidoSwitch: View {
     @Binding var isOn: Bool
     var label: String
+    var tint: Color = Theme.ink
     var body: some View {
         Toggle(label, isOn: $isOn)
             .toggleStyle(.switch)
             .controlSize(.small)
-            .tint(Theme.ink.opacity(0.85))
+            .tint(tint)
             .labelsHidden()
             .accessibilityLabel(label)
     }
 }
 
-private struct DottedRule: View {
+private struct SettingsRule: View {
     var body: some View {
         Rectangle()
-            .fill(Theme.ink.opacity(0.18))
-            .frame(height: 1)
-            .mask(HStack(spacing: 3) { ForEach(0..<120, id: \.self) { _ in Rectangle().frame(width: 2) } })
+            .fill(Theme.ink.opacity(0.1))
+            .frame(height: 0.75)
             .padding(.vertical, 2)
     }
 }
@@ -146,7 +153,7 @@ struct CardsSettings: View {
                         .buttonStyle(.nido)
                         .font(.system(size: 12, weight: .semibold))
                         .padding(.horizontal, 10).frame(height: 24)
-                        .background(Capsule().fill(Color.white.opacity(0.45)))
+                        .background(Capsule().fill(Theme.ink.opacity(0.06)))
                 }
                 Spacer(minLength: 0)
             }
@@ -157,7 +164,7 @@ struct CardsSettings: View {
     private func row(_ card: CardKind) -> some View {
         let shown = !workspace.hidden.contains(card)
         return HStack(spacing: 10) {
-            RowLabel(icon: card.icon, title: card.name).opacity(shown ? 1 : 0.5)
+            RowLabel(icon: card.icon, title: card.name, foreground: shown ? Theme.text : Theme.textSecondary)
             Spacer()
             NidoSwitch(isOn: Binding(get: { shown }, set: { on in
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
@@ -197,7 +204,7 @@ struct CardsSettings: View {
         }
         .frame(height: rowH)
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
-            .fill(Color.white.opacity(dragging == card ? 0.55 : 0))
+            .fill(Theme.ink.opacity(dragging == card ? 0.06 : 0))
             .padding(.horizontal, -6))
     }
 }
@@ -210,9 +217,9 @@ struct FocusSettings: View {
     private var minutes: Int { Int(focus.length / 60) }
 
     var body: some View {
-        CardBackground(color: Theme.cardFocus) {
+        CardBackground(color: Theme.cardFocus, foreground: Theme.text) {
             VStack(alignment: .leading, spacing: 12) {
-                CardHeader(icon: "timer", title: "Foco")
+                CardHeader(icon: "timer", title: "Foco", foreground: Theme.text)
                 HStack {
                     Text("Duración").font(Theme.text(15, .medium))
                     Spacer()
@@ -227,7 +234,7 @@ struct FocusSettings: View {
                 HStack {
                     Text("Sonido al terminar").font(Theme.text(15, .medium))
                     Spacer()
-                    NidoSwitch(isOn: $sound, label: "Sonido al terminar")
+                    NidoSwitch(isOn: $sound, label: "Sonido al terminar", tint: Theme.ink)
                 }
                 Text("Es la duración con la que empieza Foco. Si está en marcha, se aplica a la siguiente.")
                     .font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.textSecondary)
@@ -251,11 +258,10 @@ struct FocusSettings: View {
     }
 }
 
-/// «Nido»: avisos, opening on drag, permissions and version, and quitting.
+/// «Nido»: avisos, opening behaviour, permissions and version, and quitting.
 struct NidoSettings: View {
     @ObservedObject var calendar: CalendarModel
     @ObservedObject var reminders: RemindersModel
-    @AppStorage("nido.openOnDrag") private var openOnDrag = true
     @AppStorage("nido.alerts") private var alerts = true
     @AppStorage("nido.look") private var lookRaw = NidoLook.black.rawValue
 
@@ -275,7 +281,7 @@ struct NidoSettings: View {
                         lookChip("Cristal", .glass)
                     }
                     .padding(3)
-                    .background(Capsule().fill(Color.white.opacity(0.45)))
+                    .background(Capsule().fill(Theme.ink.opacity(0.05)))
                 }
                 HStack {
                     Text("Avisos en el notch").font(Theme.text(15, .medium))
@@ -283,15 +289,15 @@ struct NidoSettings: View {
                     NidoSwitch(isOn: $alerts, label: "Avisos en el notch")
                 }
                 HStack {
-                    Text("Abrir al arrastrar algo").font(Theme.text(15, .medium))
+                    Text("Abrir Nido").font(Theme.text(15, .medium))
                     Spacer()
-                    NidoSwitch(isOn: $openOnDrag, label: "Abrir al arrastrar algo")
+                    Text("Clic en el personaje").font(Theme.text(12, .medium)).foregroundStyle(Theme.textSecondary)
                 }
-                DottedRule()
+                SettingsRule()
                 HStack {
                     Text("Permisos y versión").font(Theme.text(14, .semibold))
                     Spacer()
-                    Text("v\(version)").font(Theme.dots(12)).foregroundStyle(Theme.textSecondary)
+                    Text("v\(version)").font(Theme.text(12, .medium)).foregroundStyle(Theme.textSecondary)
                 }
                 VStack(alignment: .leading, spacing: 6) {
                     permission("calendar", "Calendario", calendar.access == .granted)
@@ -301,7 +307,7 @@ struct NidoSettings: View {
                 Button { NSApp.terminate(nil) } label: {
                     Text("Salir de Nido").font(.system(size: 12, weight: .semibold))
                         .padding(.horizontal, 10).frame(height: 24)
-                        .background(Capsule().fill(Color.white.opacity(0.45)))
+                        .background(Capsule().fill(Theme.ink.opacity(0.06)))
                 }
                 .buttonStyle(.nido)
             }
@@ -314,9 +320,9 @@ struct NidoSettings: View {
         let on = lookRaw == look.rawValue
         return Button { withAnimation(.easeOut(duration: 0.25)) { lookRaw = look.rawValue } } label: {
             Text(title).font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(on ? Color.white : Theme.textSecondary)
+                .foregroundStyle(on ? Theme.textInverse : Theme.textSecondary)
                 .padding(.horizontal, 10).frame(height: 24)
-                .background(Capsule().fill(on ? Theme.ink.opacity(0.9) : .clear))
+                .background(Capsule().fill(on ? Theme.ink : .clear))
                 .contentShape(Capsule())
         }
         .buttonStyle(.nido)
@@ -367,7 +373,7 @@ struct BentoLayout<Card: View>: View {
         HStack(spacing: CardMetrics.gap) {
             if cols.isEmpty {
                 Text("Todas las tarjetas están ocultas. Muéstralas en Personalizar.")
-                    .font(Theme.text(15, .regular)).foregroundStyle(.white.opacity(0.6))
+                    .font(Theme.text(15, .regular)).foregroundStyle(Theme.textInverse)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             ForEach(cols) { col in

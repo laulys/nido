@@ -1,0 +1,26 @@
+{
+  "method": "sRGB relative luminance, WCAG contrast formula",
+  "scope": "Token pairs and flat white worst-case compositing only; not a full accessibility audit.",
+  "samples": [
+    {
+      "foreground": "#2C302B",
+      "background": "#F5F5F7",
+      "ratio": 12.33
+    },
+    {
+      "foreground": "#555C53",
+      "background": "#F5F5F7",
+      "ratio": 6.34
+    },
+    {
+      "foreground": "#E2E5DB",
+      "background": "#2C302B",
+      "ratio": 10.52
+    },
+    {
+      "foreground": "#E2E5DB",
+      "background": "#2C302B at 88% on white",
+      "ratio": 7.19
+    }
+  ]
+}

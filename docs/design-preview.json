@@ -1,0 +1,164 @@
+{
+  "animation" : "Aura uses its native TimelineView phase; these are still frames, not a frozen or timing-validated animation",
+  "data" : "fictional fixtures only",
+  "fixtureDate" : "2026-10-22T09:41:00+02:00",
+  "focusStateSource" : "ephemeral in-memory FocusTimer using start, pause and stop; no saved session",
+  "limitations" : [
+    "Fictional example content, not user research or evidence of live service integration.",
+    "Offscreen glass does not reproduce the user's desktop backdrop; standalone OpenView captures use a solid ink background.",
+    "Aura frame phases can vary between images or runs; pixel-identical repeatability is not asserted.",
+    "Canvas capture reserved: its view installs global gesture monitors and was not mounted."
+  ],
+  "liveServicesStarted" : false,
+  "locale" : "es_ES",
+  "look" : "cristal",
+  "mode" : "design-preview",
+  "outputs" : [
+    {
+      "data" : "fictional fixtures only",
+      "file" : "notch-redesign.png",
+      "height" : 384,
+      "logicalHeight" : 384,
+      "logicalWidth" : 1080,
+      "scale" : 1,
+      "view" : "ModifiedContent<OpenView, _BackgroundStyleModifier<Color>>",
+      "width" : 1080
+    },
+    {
+      "data" : "fictional fixtures only",
+      "file" : "notch-redesign@2x.png",
+      "height" : 768,
+      "logicalHeight" : 384,
+      "logicalWidth" : 1080,
+      "scale" : 2,
+      "view" : "ModifiedContent<OpenView, _BackgroundStyleModifier<Color>>",
+      "width" : 2160
+    },
+    {
+      "data" : "fictional fixtures only",
+      "file" : "notch-root.png",
+      "height" : 384,
+      "logicalHeight" : 384,
+      "logicalWidth" : 1096,
+      "scale" : 1,
+      "view" : "NotchRootView",
+      "width" : 1096
+    },
+    {
+      "data" : "fictional fixtures only",
+      "file" : "notch-voice.png",
+      "height" : 300,
+      "logicalHeight" : 300,
+      "logicalWidth" : 230,
+      "scale" : 1,
+      "view" : "VoiceCard",
+      "width" : 230
+    },
+    {
+      "data" : "fictional fixtures only",
+      "file" : "notch-voice-listening.png",
+      "height" : 300,
+      "logicalHeight" : 300,
+      "logicalWidth" : 230,
+      "scale" : 1,
+      "view" : "VoiceCard",
+      "width" : 230
+    },
+    {
+      "data" : "fictional fixtures only",
+      "file" : "notch-review.png",
+      "height" : 384,
+      "logicalHeight" : 384,
+      "logicalWidth" : 1080,
+      "scale" : 1,
+      "view" : "ModifiedContent<OpenView, _BackgroundStyleModifier<Color>>",
+      "width" : 1080
+    },
+    {
+      "data" : "fictional fixtures only",
+      "file" : "notch-confirm.png",
+      "height" : 380,
+      "logicalHeight" : 380,
+      "logicalWidth" : 420,
+      "scale" : 1,
+      "view" : "ModifiedContent<ConfirmNote, _BackgroundStyleModifier<Color>>",
+      "width" : 420
+    },
+    {
+      "data" : "fictional fixtures only",
+      "file" : "notch-customize.png",
+      "height" : 384,
+      "logicalHeight" : 384,
+      "logicalWidth" : 1080,
+      "scale" : 1,
+      "view" : "ModifiedContent<OpenView, _BackgroundStyleModifier<Color>>",
+      "width" : 1080
+    },
+    {
+      "data" : "fictional fixtures only",
+      "file" : "notch-focus-edit.png",
+      "height" : 384,
+      "logicalHeight" : 384,
+      "logicalWidth" : 1080,
+      "scale" : 1,
+      "view" : "ModifiedContent<OpenView, _BackgroundStyleModifier<Color>>",
+      "width" : 1080
+    },
+    {
+      "data" : "fictional fixtures only",
+      "file" : "notch-calendar.png",
+      "height" : 384,
+      "logicalHeight" : 384,
+      "logicalWidth" : 1080,
+      "scale" : 1,
+      "view" : "ModifiedContent<OpenView, _BackgroundStyleModifier<Color>>",
+      "width" : 1080
+    },
+    {
+      "data" : "fictional fixtures only",
+      "file" : "notch-calendar-edit.png",
+      "height" : 384,
+      "logicalHeight" : 384,
+      "logicalWidth" : 1080,
+      "scale" : 1,
+      "view" : "ModifiedContent<OpenView, _BackgroundStyleModifier<Color>>",
+      "width" : 1080
+    },
+    {
+      "data" : "fictional fixtures only",
+      "file" : "notch-focus-running@2x.png",
+      "height" : 276,
+      "logicalHeight" : 138,
+      "logicalWidth" : 210,
+      "scale" : 2,
+      "view" : "FocusMini",
+      "width" : 420
+    },
+    {
+      "data" : "fictional fixtures only",
+      "file" : "notch-focus-paused@2x.png",
+      "height" : 276,
+      "logicalHeight" : 138,
+      "logicalWidth" : 210,
+      "scale" : 2,
+      "view" : "FocusMini",
+      "width" : 420
+    },
+    {
+      "data" : "fictional fixtures only",
+      "file" : "notch-closed@2x.png",
+      "height" : 64,
+      "logicalHeight" : 32,
+      "logicalWidth" : 329,
+      "scale" : 2,
+      "view" : "NotchRootView",
+      "width" : 658
+    }
+  ],
+  "renderer" : "NSHostingView in an unshown noninteractive window",
+  "timeZone" : "Europe\/Madrid",
+  "userPreferencesWritten" : false,
+  "voiceInput" : "fixture transcript and audio level; microphone and speech recognition not started",
+  "voiceStyle" : "aura",
+  "voiceStyleName" : "Aura"
+}

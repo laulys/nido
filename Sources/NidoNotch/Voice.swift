@@ -19,8 +19,8 @@ final class VoiceNotes: ObservableObject {
     enum Source { case orb, tasks }
     var source: Source = .orb
 
-    private let engine = AVAudioEngine()
-    private let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "es-ES"))
+    private lazy var engine = AVAudioEngine()
+    private lazy var recognizer = SFSpeechRecognizer(locale: Locale(identifier: "es-ES"))
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
     /// Each recording has its own number, so a late reply from an earlier one never ends it.
@@ -33,6 +33,7 @@ final class VoiceNotes: ObservableObject {
     }
 
     func start() {
+        guard !DesignPreview.isActive else { return }
         guard state != .listening, state != .saving, !starting else { return }
         starting = true
         SFSpeechRecognizer.requestAuthorization { status in
@@ -97,6 +98,7 @@ final class VoiceNotes: ObservableObject {
     }
 
     func stop() {
+        guard !DesignPreview.isActive else { return }
         guard state == .listening else { return }
         state = .saving
         engine.stop()
@@ -112,6 +114,7 @@ final class VoiceNotes: ObservableObject {
 
     /// Esc: stop listening and keep nothing.
     func cancel() {
+        guard !DesignPreview.isActive else { return }
         guard state == .listening else { return }
         transcript = ""
         finish(cancelled: true)
@@ -139,5 +142,13 @@ final class VoiceNotes: ObservableObject {
         let rms = sqrt(sum / Float(max(n, 1)))
         let value = CGFloat(min(1, rms * 12))
         DispatchQueue.main.async { self.level = self.level * 0.6 + value * 0.4 }
+    }
+
+    /// Fixture state only; it never creates an audio engine or speech recognizer.
+    func configureDesignPreview(state: State, transcript: String = "", level: CGFloat = 0) {
+        guard DesignPreview.isActive else { return }
+        self.state = state
+        self.transcript = transcript
+        self.level = level
     }
 }

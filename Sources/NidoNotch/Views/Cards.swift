@@ -3,8 +3,8 @@ import SwiftUI
 
 /// One set of measures for every card, so the bento reads as one piece.
 enum CardMetrics {
-    /// Inside every card. The top leaves room under the little handle.
-    static let inset = EdgeInsets(top: 20, leading: 16, bottom: 16, trailing: 16)
+    /// Consistent breathing room around each card's content.
+    static let inset = EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16)
     /// Between the header and what follows.
     static let headerGap: CGFloat = 12
     /// Between cards, and between blocks inside a card.
@@ -15,12 +15,15 @@ enum CardMetrics {
 struct CardHeader<Trailing: View>: View {
     let icon: String
     let title: String
+    var foreground: Color = Theme.text
     @ViewBuilder var trailing: Trailing
 
     var body: some View {
         HStack(spacing: 8) {
             Image(systemName: icon).font(.system(size: 13, weight: .semibold)).frame(width: 16)
-            Text(title).font(Theme.text(17, .semibold)).lineLimit(1)
+                .symbolRenderingMode(.monochrome)
+                .foregroundStyle(foreground)
+            Text(title).font(Theme.text(16, .semibold)).foregroundStyle(foreground).lineLimit(1)
             Spacer(minLength: 8)
             trailing
         }
@@ -29,31 +32,31 @@ struct CardHeader<Trailing: View>: View {
 }
 
 extension CardHeader where Trailing == EmptyView {
-    init(icon: String, title: String) { self.init(icon: icon, title: title) { EmptyView() } }
+    init(icon: String, title: String, foreground: Color = Theme.text) {
+        self.init(icon: icon, title: title, foreground: foreground) { EmptyView() }
+    }
 }
 
-/// A Nido card: muted colour with fine grain, a small handle on top.
+/// A quiet surface shared by the workspace and settings cards.
 struct CardBackground<Content: View>: View {
     let color: Color
+    var foreground: Color = Theme.text
     @ViewBuilder let content: Content
 
-    private let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+    private let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
     @AppStorage("nido.look") private var lookRaw = NidoLook.black.rawValue
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
-        let glass = lookRaw == NidoLook.glass.rawValue
+        let glass = lookRaw == NidoLook.glass.rawValue && !reduceTransparency
         ZStack(alignment: .top) {
-            shape.fill(color.opacity(glass ? 0.76 : 1))
-            if glass {
-                // A thin light edge, like a pane of glass.
-                shape.strokeBorder(LinearGradient(colors: [Color.white.opacity(0.55), Color.white.opacity(0.12)],
-                                                  startPoint: .top, endPoint: .bottom), lineWidth: 1)
-            }
+            shape.fill(color.opacity(glass ? 0.96 : 1))
+            shape.strokeBorder(foreground.opacity(0.1), lineWidth: 0.75)
             GrainOverlay(shape: shape)
-            Capsule().fill(Color.white.opacity(0.45)).frame(width: 32, height: 4).padding(.top, 8)
             content
         }
-        .foregroundStyle(Theme.text)
+        .foregroundStyle(foreground)
+        .environment(\.colorScheme, color == Theme.ink ? .dark : .light)
     }
 }
 
@@ -137,11 +140,14 @@ struct TasksCard: View {
         } label: {
             Image(systemName: "line.3.horizontal.decrease")
                 .font(.system(size: 14, weight: .semibold))
+                .foregroundStyle(Theme.ink)
                 .frame(width: 26, height: 26)
-                .background(Circle().fill(Color.white.opacity(0.35)))
+                .background(Circle().fill(Theme.ink.opacity(0.06)))
         }
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
+        .foregroundStyle(Theme.ink)
+        .environment(\.colorScheme, .light)
         .fixedSize()
         .help("Ordenar, planear o cerrar el día")
     }
@@ -175,7 +181,7 @@ struct TasksCard: View {
     private func detail(_ r: RemindersModel.Item) -> String? {
         guard let due = r.due else { return r.list.isEmpty ? nil : r.list }
         let time = r.hasTime ? timeFormatter.string(from: due) : "Hoy"
-        let late = due < Calendar.current.startOfDay(for: Date()) ? "Atrasada" : time
+        let late = due < Calendar.current.startOfDay(for: DesignPreview.now) ? "Atrasada" : time
         return r.list.isEmpty ? late : "\(late) · \(r.list)"
     }
 
@@ -183,17 +189,17 @@ struct TasksCard: View {
         CardBackground(color: Theme.cardTasks) {
             VStack(alignment: .leading, spacing: CardMetrics.gap) {
                 CardHeader(icon: "checklist", title: "Hoy") {
-                    Text(dayFormatter.string(from: Date()).replacingOccurrences(of: ".", with: ""))
+                    Text(dayFormatter.string(from: DesignPreview.now).replacingOccurrences(of: ".", with: ""))
                         .font(.system(size: 12, weight: .medium))
                         .padding(.horizontal, 10).frame(height: 26)
-                        .background(Capsule().fill(Color.white.opacity(0.35)))
+                        .foregroundStyle(Theme.textSecondary)
                     orderMenu
                 }
                 .padding(.bottom, CardMetrics.headerGap - CardMetrics.gap)
                 if let message {
                     Text(message).font(.system(size: 13, weight: .medium))
                         .padding(.horizontal, 12).frame(height: 30)
-                        .background(Capsule().fill(Color.white.opacity(0.6)))
+                        .background(Capsule().fill(Theme.ink.opacity(0.06)))
                         .transition(.opacity)
                 } else {
                     segmented
@@ -229,18 +235,19 @@ struct TasksCard: View {
             segment("Hechas", done.count, selected: showDone) { showDone = true }
         }
         .padding(3)
-        .background(Capsule().fill(Color.white.opacity(0.22)))
+        .background(Capsule().fill(Theme.ink.opacity(0.05)))
     }
 
     private func segment(_ title: String, _ n: Int, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text("\(title)  \(n)")
                 .font(.system(size: 14, weight: selected ? .semibold : .medium))
-                .opacity(selected ? 1 : 0.6)
+                .foregroundStyle(selected ? Theme.textInverse : Theme.textSecondary)
                 .padding(.horizontal, 12).frame(height: 26)
-                .background(Capsule().fill(Color.white.opacity(selected ? 0.7 : 0)))
+                .background(Capsule().fill(selected ? Theme.ink : .clear))
         }
         .buttonStyle(.nido)
+        .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 
     private var addField: some View {
@@ -250,7 +257,7 @@ struct TasksCard: View {
                 .textFieldStyle(.plain)
                 .font(.system(size: 14))
                 .foregroundStyle(Theme.text)
-                .nidoPlaceholder("Escríbelo: «llamar al cliente a las 5»", show: draft.isEmpty, font: .system(size: 14))
+                .nidoPlaceholder("Añadir tarea…", show: draft.isEmpty, font: .system(size: 14))
                 .onSubmit { store.addTask(draft); draft = "" }
             Button { store.voice.toggle(from: .tasks) } label: {
                 Image(systemName: store.voice.state == .listening ? "mic.fill" : "mic")
@@ -260,7 +267,8 @@ struct TasksCard: View {
             .help("Dictar una tarea")
         }
         .padding(.horizontal, 12).frame(height: 38)
-        .background(Capsule().fill(Color.white.opacity(0.4)))
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Color.white))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.ink.opacity(0.12), lineWidth: 0.75))
     }
 }
 
@@ -277,10 +285,10 @@ struct TaskRow: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { row.toggle() }
             } label: {
                 ZStack {
-                    Circle().strokeBorder(Theme.ink.opacity(0.8), lineWidth: 1.6)
+                    Circle().strokeBorder(Theme.ink.opacity(0.55), lineWidth: 1.25)
                     if row.done || leaving {
                         Circle().fill(Theme.ink)
-                        Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(.white)
+                        Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(Theme.textInverse)
                     }
                 }
                 .frame(width: 20, height: 20)
@@ -303,7 +311,7 @@ struct TaskRow: View {
         .padding(.vertical, 8)
         .opacity(leaving && !row.done ? 0.4 : 1)
         .overlay(alignment: .bottom) {
-            Rectangle().fill(Theme.ink.opacity(0.12)).frame(height: 1)
+            Rectangle().fill(Theme.ink.opacity(0.08)).frame(height: 0.75)
         }
         .contextMenu {
             if let r = row.reminder, let reminders {
@@ -337,7 +345,7 @@ struct CalendarCard: View {
     private var week: [Date] {
         var cal = Calendar(identifier: .gregorian)
         cal.firstWeekday = 2
-        let start = cal.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()
+        let start = cal.dateInterval(of: .weekOfYear, for: DesignPreview.now)?.start ?? DesignPreview.now
         return (0..<7).compactMap { cal.date(byAdding: .day, value: $0, to: start) }
     }
 
@@ -350,8 +358,8 @@ struct CalendarCard: View {
 
     /// «Diciembre 2026».
     private var monthTitle: String {
-        let month = Date().formatted(.dateTime.month(.wide).locale(Locale(identifier: "es_ES")))
-        return month.prefix(1).uppercased() + month.dropFirst() + " " + String(Calendar.current.component(.year, from: Date()))
+        let month = DesignPreview.now.formatted(.dateTime.month(.wide).locale(Locale(identifier: "es_ES")))
+        return month.prefix(1).uppercased() + month.dropFirst() + " " + String(Calendar.current.component(.year, from: DesignPreview.now))
     }
 
     var body: some View {
@@ -361,13 +369,13 @@ struct CalendarCard: View {
                     VStack(alignment: .leading, spacing: CardMetrics.headerGap) {
                         CardHeader(icon: "calendar",
                                    title: monthTitle) {
-                            Button { openDay(Date()) } label: {
+                            Button { openDay(DesignPreview.now) } label: {
                                 HStack(spacing: 4) {
                                     Text("Ver mes").font(.system(size: 12, weight: .semibold))
                                     Image(systemName: "arrow.up.left.and.arrow.down.right").font(.system(size: 10, weight: .bold))
                                 }
                                 .padding(.horizontal, 10).frame(height: 24)
-                                .background(Capsule().fill(Color.white.opacity(0.45)))
+                                .background(Capsule().fill(Theme.ink.opacity(0.06)))
                             }
                             .buttonStyle(.nido)
                         }
@@ -401,9 +409,9 @@ struct CalendarCard: View {
             VStack(alignment: .leading, spacing: 10) {
                 message("Conecta Calendario para ver tu día aquí.")
                 Button { calendar.requestAccess() } label: {
-                    Text("Conectar").font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
+                    Text("Conectar").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.textInverse)
                         .padding(.horizontal, 14).frame(height: 30)
-                        .background(Capsule().fill(Theme.ink.opacity(0.9)))
+                        .background(Capsule().fill(Theme.ink))
                 }
                 .buttonStyle(.nido)
             }
@@ -425,7 +433,7 @@ struct CalendarCard: View {
         let letters = ["L", "M", "X", "J", "V", "S", "D"]
         return HStack(spacing: 0) {
             ForEach(Array(week.enumerated()), id: \.offset) { i, day in
-                let today = Calendar.current.isDateInToday(day)
+                let today = Calendar.current.isDate(day, inSameDayAs: DesignPreview.now)
                 let dayNumber = Calendar.current.component(.day, from: day)
                 let lit = calendar.highlight.map { Calendar.current.isDate($0, inSameDayAs: day) } ?? false
                 Button { openDay(day) } label: {
@@ -433,7 +441,7 @@ struct CalendarCard: View {
                     Text(letters[i]).font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.textSecondary)
                     Text("\(dayNumber)")
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(today ? .white : Theme.text)
+                        .foregroundStyle(today ? Theme.textInverse : Theme.text)
                         .frame(width: 27, height: 27)
                         .background(Circle().fill(today ? Theme.ink : (lit ? Color.white.opacity(0.7) : .clear)))
                         .overlay(Circle().strokeBorder(Theme.ink.opacity(lit ? 0.8 : 0), lineWidth: 1.5))
@@ -460,10 +468,12 @@ struct CalendarCard: View {
                 ForEach(calendar.events) { ev in
                     let isNext = ev.id == calendar.next?.id
                     HStack(alignment: .top, spacing: 10) {
-                        Text(timeFormatter.string(from: ev.start)).font(Theme.dots(13)).frame(width: 42, alignment: .leading).padding(.top, 8)
+                        Text(timeFormatter.string(from: ev.start)).font(Theme.text(12, .medium)).monospacedDigit()
+                            .frame(width: 42, alignment: .leading).padding(.top, 8)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(ev.title).font(Theme.text(15, .semibold)).lineLimit(1)
-                            Text(subtitle(ev)).font(.system(size: 12)).opacity(0.65).lineLimit(1)
+                            Text(subtitle(ev)).font(.system(size: 12))
+                                .foregroundStyle(isNext ? Theme.textInverse : Theme.textSecondary).lineLimit(1)
                             if isNext, let url = ev.meetingURL {
                                 Button { NSWorkspace.shared.open(url) } label: {
                                     Label("Unirse", systemImage: "video").font(.system(size: 14, weight: .semibold))
@@ -473,11 +483,11 @@ struct CalendarCard: View {
                                 .buttonStyle(.nido).padding(.top, 4)
                             }
                         }
-                        .foregroundStyle(isNext ? .white : Theme.ink)
+                        .foregroundStyle(isNext ? Theme.textInverse : Theme.ink)
                         .padding(10)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .fill(isNext ? Theme.ink.opacity(0.9) : Color.white.opacity(0.35)))
+                        .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(isNext ? Theme.ink : Color.white))
                     }
                     .contentShape(Rectangle())
                     .onTapGesture { openEvent(ev) }
@@ -488,9 +498,9 @@ struct CalendarCard: View {
     }
 
     private func subtitle(_ ev: CalendarModel.Event) -> String {
-        let minutes = Int(ev.start.timeIntervalSinceNow / 60)
+        let minutes = Int(ev.start.timeIntervalSince(DesignPreview.now) / 60)
         let when: String
-        if ev.start <= Date() && ev.end > Date() { when = "Ahora" }
+        if ev.start <= DesignPreview.now && ev.end > DesignPreview.now { when = "Ahora" }
         else if minutes > 0 && minutes < 60 { when = "En \(minutes) min" }
         else { when = "\(Int(ev.end.timeIntervalSince(ev.start) / 60)) min" }
         return ev.calendarName.isEmpty ? when : "\(when) · \(ev.calendarName)"

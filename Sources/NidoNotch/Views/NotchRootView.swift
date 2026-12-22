@@ -19,20 +19,21 @@ struct NotchRootView: View {
     private var showsTimer: Bool { vm.mode == .closed && vm.timing }
     private var awakeOn: Bool { vm.awakeOn }
     private let flare: CGFloat = 8
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @AppStorage("nido.look") private var lookRaw = NidoLook.black.rawValue
     /// Glass only while open: closed, the notch has to stay pure black to join the hardware one.
     /// Its layers fade with the opening and closing instead of switching.
-    private var glassOn: Bool { lookRaw == NidoLook.glass.rawValue }
+    private var glassOn: Bool { lookRaw == NidoLook.glass.rawValue && !reduceTransparency }
     private var glassOpen: Bool { glassOn && vm.glassShown }
     private var radius: CGFloat {
-        vm.isOpen ? 38 : (vm.mode == .saved || vm.mode == .alert || vm.mode == .airdrop ? 24 : 12)
+        vm.isOpen ? 26 : (vm.mode == .saved || vm.mode == .alert || vm.mode == .airdrop ? 24 : 12)
     }
 
     var body: some View {
         VStack(spacing: 0) {
             ZStack(alignment: .top) {
                 NotchShape(flare: flare, bottomRadius: radius)
-                    .fill(Color.black)
+                    .fill(vm.mode == .closed ? Color.black : Theme.ink)
                     .opacity(glassOpen ? 0 : 1)
                     .animation(nil, value: glassOpen)
                     .background {
@@ -40,19 +41,19 @@ struct NotchRootView: View {
                             ZStack {
                                 // See-through glass: only a light frost over what is behind, so the
                                 // desktop shows through instead of turning into a blur of its colour.
-                                BehindBlur().opacity(0.35)
+                                BehindBlur()
                                 LinearGradient(
                                     stops: vm.mode == .open
                                         ? [.init(color: .black, location: 0),
                                            .init(color: .black, location: vm.notchSize.height / max(1, size.height)),
-                                           .init(color: .black.opacity(0.42), location: 0.32),
-                                           .init(color: .black.opacity(0.28), location: 1)]
+                                           .init(color: Theme.ink.opacity(0.88), location: 0.32),
+                                           .init(color: Theme.ink.opacity(0.88), location: 1)]
                                         // Reminder, drop card, «Guardado», AirDrop: a little smokier, so
                                         // their few words read on any wallpaper.
                                         : [.init(color: .black, location: 0),
                                            .init(color: .black, location: vm.notchSize.height / max(1, size.height)),
-                                           .init(color: .black.opacity(0.55), location: 0.55),
-                                           .init(color: .black.opacity(0.42), location: 1)],
+                                           .init(color: Theme.ink.opacity(0.88), location: 0.55),
+                                           .init(color: Theme.ink.opacity(0.88), location: 1)],
                                     startPoint: .top, endPoint: .bottom)
                             }
                             .clipShape(NotchShape(flare: flare, bottomRadius: radius))
@@ -67,7 +68,7 @@ struct NotchRootView: View {
                                 .transition(.opacity)
                         }
                     }
-                    .shadow(color: Color(hex: 0x1A1233, opacity: vm.mode == .closed ? 0 : 0.22), radius: 24, y: 14)
+                    .shadow(color: Color(hex: 0x2C302B, opacity: vm.mode == .closed ? 0 : 0.18), radius: 24, y: 14)
 
                 Group {
                     switch vm.mode {
@@ -103,6 +104,15 @@ struct NotchRootView: View {
                 .clipShape(NotchShape(flare: flare, bottomRadius: radius))
             }
             .frame(width: size.width + flare * 2, height: size.height)
+            // Foco keeps its time on the right; the character remains an opening button on the left.
+            .overlay(alignment: .topLeading) {
+                if showsTimer {
+                    ClosedBirdButton(vm: vm, sleeping: false)
+                        .background(Capsule().fill(Color.black))
+                        .offset(x: -vm.wing - vm.capsuleGap + flare)
+                        .transition(.opacity)
+                }
+            }
             // With the timer on: the notch as it is, and a small capsule with the time beside it.
             .overlay(alignment: .topTrailing) {
                 if showsTimer {
@@ -115,9 +125,12 @@ struct NotchRootView: View {
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        // Anything dragged onto what the notch shows is caught here, even a screenshot straight
-        // from its thumbnail.
-        .background(DropCatcher(targeted: $vm.dropTargeted, onBegin: { vm.organizing = true }) { things in vm.drop(things) })
+        // Drops are available after opening Nido explicitly, never as an opening gesture.
+        .background {
+            if vm.isOpen {
+                DropCatcher(targeted: $vm.dropTargeted, onBegin: { vm.organizing = true }) { things in vm.drop(things) }
+            }
+        }
     }
 
 
@@ -128,8 +141,8 @@ struct NotchAlertView: View {
     @ObservedObject var vm: NotchViewModel
     @ObservedObject var alerts: AlertCenter
     private let es = Locale(identifier: "es_ES")
-    /// Apple's usual green, for «Hecho» and the bell.
-    private let green = Color(hex: 0x34C759)
+    /// Confirmation uses the same pearl/charcoal pair as the main controls.
+    private let confirmation = Theme.pearl
     /// The ringing wiggle, like an alarm clock.
     @State private var ring: Double = 0
 
@@ -142,9 +155,9 @@ struct NotchAlertView: View {
                         .overlay(alignment: .bottomTrailing) {
                             Image(systemName: "bell.fill")
                                 .font(.system(size: 8, weight: .bold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(Theme.ink)
                                 .frame(width: 16, height: 16)
-                                .background(Circle().fill(green))
+                                .background(Circle().fill(confirmation))
                                 .overlay(Circle().strokeBorder(Color.black, lineWidth: 1.5))
                                 .rotationEffect(.degrees(ring * 1.8), anchor: .top)
                                 .offset(x: 3, y: 3)
@@ -166,10 +179,10 @@ struct NotchAlertView: View {
                             .buttonStyle(.nido)
                             .help("Recuérdamelo en 5 minutos")
                             Button { alerts.done() } label: {
-                                Label("Hecho", systemImage: "checkmark.circle.fill")
-                                    .font(.system(size: 11, weight: .semibold)).foregroundStyle(.white)
+                                Label("Hecho", systemImage: "checkmark")
+                                    .font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.ink)
                                     .padding(.horizontal, 11).frame(height: 24)
-                                    .background(Capsule().fill(green))
+                                    .background(Capsule().fill(confirmation))
                                     .contentShape(Capsule())
                             }
                             .buttonStyle(.nido)
@@ -282,7 +295,7 @@ struct NotchShape: Shape {
     }
 }
 
-/// Closed notch: the Despierto cup on the left wing, the bird (or the time left) on the right one.
+/// Closed notch: Despierto's status on the left, the opening button on the right.
 struct ClosedView: View {
     @ObservedObject var vm: NotchViewModel
     @ObservedObject var store: NidoStore
@@ -292,8 +305,7 @@ struct ClosedView: View {
     }
 }
 
-/// The closed notch's wings. Despierto on: a coffee cup on the left and the time left on the right
-/// («1:54»); «hasta que lo apague» keeps the bird on the right. Otherwise the bird, asleep.
+/// Despierto's cup and remaining time stay together, leaving the character available to open Nido.
 struct AwakeWings: View {
     @ObservedObject var vm: NotchViewModel
     @ObservedObject var awake: AwakeManager
@@ -314,10 +326,19 @@ struct AwakeWings: View {
         HStack(spacing: 0) {
             ZStack {
                 if on {
-                    Image(systemName: "cup.and.saucer.fill")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(.white.opacity(0.9))
-                        .transition(.opacity.combined(with: .scale(scale: 0.6)))
+                    HStack(spacing: 4) {
+                        Image(systemName: "cup.and.saucer.fill")
+                            .font(.system(size: timeLeft == nil ? 13 : 10, weight: .semibold))
+                        if timeLeft != nil {
+                            TimelineView(.periodic(from: .now, by: 15)) { _ in
+                                Text(timeLeft ?? "")
+                                    .font(.system(size: 11, weight: .semibold))
+                                    .monospacedDigit()
+                            }
+                        }
+                    }
+                    .foregroundStyle(.white.opacity(0.9))
+                    .transition(.opacity.combined(with: .scale(scale: 0.6)))
                 }
             }
             .frame(width: vm.wing)
@@ -325,24 +346,27 @@ struct AwakeWings: View {
 
             Spacer(minLength: vm.notchSize.width)
 
-            ZStack {
-                if on, timeLeft != nil {
-                    TimelineView(.periodic(from: .now, by: 15)) { _ in
-                        Text(timeLeft ?? "")
-                            .font(.system(size: 14, weight: .semibold))
-                            .monospacedDigit()
-                            .foregroundStyle(.white.opacity(0.9))
-                    }
-                    .transition(.opacity)
-                } else {
-                    // Eyes open, following the pointer; they close only when it has been still a while.
-                    BirdEyes(scale: 0.9, sleeping: vm.dozing && !(on || focus.isActive), look: vm.look, beak: vm.beak)
-                }
-            }
-            .frame(width: vm.wing)
+            ClosedBirdButton(vm: vm, sleeping: vm.dozing && !(on || focus.isActive))
         }
         .frame(height: vm.notchSize.height)
         .animation(.easeOut(duration: 0.2), value: on)
+    }
+}
+
+/// Explicit, accessible opening action; pointer tracking only animates the character's eyes.
+private struct ClosedBirdButton: View {
+    @ObservedObject var vm: NotchViewModel
+    var sleeping: Bool
+
+    var body: some View {
+        Button(action: vm.open) {
+            BirdEyes(scale: 0.9, sleeping: sleeping, look: vm.look, beak: vm.beak)
+                .frame(width: vm.wing, height: vm.notchSize.height)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Abrir Nido")
+        .help("Abrir Nido")
     }
 }
 
@@ -363,11 +387,11 @@ struct TimerCapsule: View {
                 Text(focus.label)
                 .font(Theme.dots(17, .medium))
                 .monospacedDigit()
-                .foregroundStyle(Color.white.opacity(focus.state == .paused ? 0.45 : 0.82))
+                .foregroundStyle(Theme.textInverse)
                 .contentTransition(.numericText())
             }
         }
-        .help(focus.state == .paused ? "Foco en pausa" : "Foco en marcha")
+        .help("Foco en marcha")
     }
 }
 

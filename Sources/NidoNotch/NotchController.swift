@@ -59,7 +59,7 @@ final class NotchViewModel: ObservableObject {
     }
     let wing: CGFloat = 64
 
-    /// The focus timer is running or paused: the closed notch shows only a small capsule with the time.
+    /// Only a running focus session shows a time capsule beside the closed notch.
     @Published var timing = false
     let capsuleWidth: CGFloat = 92
     let capsuleGap: CGFloat = 6
@@ -74,7 +74,7 @@ final class NotchViewModel: ObservableObject {
     /// The focus timer's capsule is showing beside the notch, which keeps its own size.
     var showsCapsules: Bool { timing }
 
-    /// For hovering: covers the notch and both sides.
+    /// Bounds of the closed notch and its status wings.
     var closedSize: CGSize {
         showsCapsules ? CGSize(width: notchSize.width + (capsuleGap + capsuleWidth) * 2, height: notchSize.height)
                       : CGSize(width: notchSize.width + wing * 2, height: notchSize.height)
@@ -121,14 +121,15 @@ final class NotchController {
     private var alertShownAt: Date?
     /// Despierto was turned on by «Durante el Foco» (so stopping the focus turns it off again).
     private var poller: Timer?
-    private var sensor: DropSensorPanel?
     private var clickMonitor: Any?
     private var keyMonitor: Any?
     private var screen: NSScreen!
     private var notchRect: NSRect = .zero
 
-    private var hoverStart: Date?
     private var leftAt: Date?
+    /// Opening the app is explicit intent: keep it visible until the pointer enters it
+    /// or the user clicks elsewhere.
+    private var waitingForPointerEntry = false
     private var dragChangeCount = 0
     private var dragging = false
     private var savedAt: Date?
@@ -137,14 +138,8 @@ final class NotchController {
     init(store: NidoStore) {
         self.store = store
         vm.close = { [weak self] in self?.setMode(.closed) }
-        vm.open = { [weak self] in self?.setMode(.open) }
+        vm.open = { [weak self] in self?.present() }
         vm.drop = { [weak self] things in self?.takeDrop(things) }
-        // A drag over the notch's area opens the card at once, even if the pointer got there
-        // before the usual check saw it coming.
-        vm.$dropTargeted.removeDuplicates().sink { [weak self] on in
-            guard let self, on else { return }
-            if self.vm.mode != .open && self.vm.mode != .dropping { self.setMode(.dropping) }
-        }.store(in: &cancellables)
         // When the bird has filed something, say where.
         store.$lastSaved.compactMap { $0 }.receive(on: RunLoop.main).sink { [weak self] _ in
             guard let self else { return }
@@ -187,10 +182,10 @@ final class NotchController {
         store.awake.$isOn.combineLatest(store.despierto.$isAwake).receive(on: RunLoop.main).sink { [weak self] a, b in
             self?.vm.awakeOn = a || b
         }.store(in: &cancellables)
-        // Timer running or paused: the closed notch switches to the capsule.
+        // Pausing hides the time capsule; the remaining time stays in the Foco card.
         store.focus.$state.receive(on: RunLoop.main).sink { [weak self] state in
             guard let self else { return }
-            let timing = state == .running || state == .paused
+            let timing = state == .running
             if self.vm.timing != timing {
                 withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) { self.vm.timing = timing }
             }
@@ -205,13 +200,13 @@ final class NotchController {
 
     func show() {
         layout()
+        panel.title = "Nido"
         let root = NotchRootView(vm: vm, store: store)
         let host = FirstClickHostingView(rootView: root)
         host.frame = panel.contentView?.bounds ?? .zero
         host.autoresizingMask = [.width, .height]
         panel.contentView = host
         panel.ignoresMouseEvents = true
-        placeSensor()
         panel.orderFrontRegardless()
 
         dragChangeCount = NSPasteboard(name: .drag).changeCount
@@ -273,6 +268,13 @@ final class NotchController {
         }
     }
 
+    func present() {
+        waitingForPointerEntry = true
+        leftAt = nil
+        setMode(.open)
+        panel.makeKeyAndOrderFront(nil)
+    }
+
     // MARK: Geometry
 
     private func pickScreen() -> NSScreen? {
@@ -302,8 +304,6 @@ final class NotchController {
             panel = NotchPanel(contentRect: frame)
         } else {
             panel.setFrame(frame, display: true)
-            // The sensor follows the notch when screens change.
-            placeSensor()
         }
     }
 
@@ -321,29 +321,10 @@ final class NotchController {
         return NSRect(x: notchRect.midX - w / 2, y: screen.frame.maxY - size.height, width: w, height: size.height)
     }
 
-    /// A small window exactly over the black notch and its wings, under the panel. While Nido is
-    /// closed the panel lets the mouse through, and a drag from the Dock gives no other sign, so
-    /// this is what feels a photo brought onto the notch: it opens the card, or takes the drop.
-    private func placeSensor() {
-        let w = notchRect.width + vm.wing * 2
-        let r = NSRect(x: notchRect.midX - w / 2, y: notchRect.minY, width: w, height: notchRect.height)
-        if sensor == nil {
-            sensor = DropSensorPanel(
-                onArrive: { [weak self] in
-                    guard let self else { return }
-                    self.dragging = true
-                    if self.vm.mode != .open && self.vm.mode != .dropping { self.setMode(.dropping) }
-                },
-                onBegin: { [weak self] in self?.vm.organizing = true },
-                onDrop: { [weak self] things in self?.takeDrop(things) })
-        }
-        sensor?.setFrame(r, display: false)
-        sensor?.orderFrontRegardless()
-        if let panel { sensor?.order(.below, relativeTo: panel.windowNumber) }
-    }
-
     /// Everything dragged to Nido stays on the day's canvas; then Nido opens there to show it.
     private func takeDrop(_ things: [DroppedThing]) {
+        // A late drop callback must not reopen a panel that has already been closed.
+        guard vm.isOpen else { return }
         Diag.log("Soltado en el notch: \(things.count) cosa(s), al lienzo")
         // The drag is over: from here the panel closes as soon as the pointer leaves it.
         dragging = false
@@ -370,10 +351,10 @@ final class NotchController {
         setMode(.open)
     }
 
-    /// Where hovering wakes the notch: the notch, its wings and a little below.
-    private var closedHotRect: NSRect {
-        let w = vm.closedSize.width + 16
-        return NSRect(x: notchRect.midX - w / 2, y: notchRect.minY - 6, width: w, height: notchRect.height + 6)
+    /// Only the visible character button receives clicks while closed.
+    private var closedBirdRect: NSRect {
+        let x = vm.showsCapsules ? notchRect.minX - vm.capsuleGap - vm.wing : notchRect.maxX
+        return NSRect(x: x, y: notchRect.minY, width: vm.wing, height: notchRect.height)
     }
 
     private var openRect: NSRect {
@@ -391,10 +372,6 @@ final class NotchController {
         return NSRect(x: notchRect.midX - s.width / 2, y: screen.frame.maxY - s.height, width: s.width, height: s.height)
     }
 
-    /// Bringing something with the mouse: the nest opens well before it reaches the notch
-    /// (a third of the way down a laptop screen, and wide on both sides).
-    private var approachRect: NSRect { closedHotRect.insetBy(dx: -320, dy: -260) }
-
     // MARK: Behaviour
 
     private func setMode(_ requested: NotchViewModel.Mode) {
@@ -404,9 +381,12 @@ final class NotchController {
         if mode == .closed, store.alerts.current != nil, vm.mode != .alert { mode = .alert; alertShownAt = Date() }
         guard vm.mode != mode else { return }
         if mode == .dropping { Diag.log("Abriendo para soltar") }
-        // Closed, the panel lets every click through; otherwise the poll lets it take the mouse
-        // only over what it shows (see `shownRect`).
-        if mode == .closed { panel.ignoresMouseEvents = true; vm.organizing = false }
+        // While closed, only the character button takes the mouse (updated by `poll`).
+        if mode == .closed {
+            waitingForPointerEntry = false
+            panel.ignoresMouseEvents = true
+            vm.organizing = false
+        }
         // Opening may spring a little; closing glides in without any bounce.
         let animation: Animation = mode == .closed
             ? .spring(response: 0.34, dampingFraction: 1)
@@ -457,7 +437,7 @@ final class NotchController {
                 Diag.log("Arrastrando algo (modo \(vm.mode))")
             }
         }
-        // (A drag from the Dock reads «up» all along; the notch sensor and the card catch it.)
+        // A drag from the Dock may read «up»; the open panel's drop target keeps it alive.
         let down = !dragging ? pressed : (pressed || vm.dropTargeted)
 
         if !down {
@@ -478,8 +458,10 @@ final class NotchController {
         // Dock does not report where the pointer is, so the pointer check would let the photo fall through.
         // On the Lienzo and the Espejo, Nido becomes the active app so the trackpad pinch reaches it.
         if vm.mode == .open, (vm.page == .canvas && !vm.inSubview) || vm.showMirror, shownRect?.contains(mouse) == true { NidoFocus.take() }
-        let takesMouse = vm.mode == .dropping || vm.dropTargeted || vm.organizing
-            || (shownRect?.insetBy(dx: -4, dy: -4).contains(mouse) ?? false)
+        let takesMouse = vm.mode == .closed
+            ? !dragging && closedBirdRect.contains(mouse)
+            : vm.mode == .dropping || vm.dropTargeted || vm.organizing
+                || (shownRect?.insetBy(dx: -4, dy: -4).contains(mouse) ?? false)
         if panel.ignoresMouseEvents == takesMouse { panel.ignoresMouseEvents = !takesMouse }
 
         updateLook(mouse)
@@ -487,7 +469,6 @@ final class NotchController {
         switch vm.mode {
         case .alert:
             // «5 min» or «Hecho»; untouched, it goes after ten seconds (the pointer on it keeps it).
-            if dragging && approachRect.contains(mouse) { setMode(.dropping); break }
             if alertRect.insetBy(dx: -16, dy: -16).contains(mouse) {
                 alertShownAt = Date()
             } else if let alertShownAt, Date().timeIntervalSince(alertShownAt) > 10 {
@@ -495,30 +476,23 @@ final class NotchController {
             }
         case .airdrop:
             // Goes by itself (the watcher clears it a few seconds after «recibido»).
-            if dragging && approachRect.contains(mouse) { setMode(.dropping) }
+            break
         case .saved:
             // Stays while the pointer is on it, otherwise goes after a few seconds.
-            if dragging && approachRect.contains(mouse) { setMode(.dropping); break }
             if savedRect.insetBy(dx: -16, dy: -16).contains(mouse) {
                 savedAt = Date()
             } else if let savedAt, Date().timeIntervalSince(savedAt) > 3.5 {
                 setMode(.closed)
             }
         case .closed:
-            let openOnDrag = UserDefaults.standard.object(forKey: "nido.openOnDrag") as? Bool ?? true
-            if dragging && openOnDrag && approachRect.contains(mouse) {
-                setMode(.dropping)
-            } else if !down && closedHotRect.contains(mouse) {
-                if hoverStart == nil { hoverStart = Date() }
-                if Date().timeIntervalSince(hoverStart!) > 0.12 {
-                    setMode(.open)
-                }
-            } else {
-                hoverStart = nil
-            }
+            // Pointer movement and dragging never open Nido. The character's Button does.
+            break
         case .open, .dropping:
-            hoverStart = nil
             let inside = openRect.insetBy(dx: -24, dy: -24).contains(mouse)
+            if waitingForPointerEntry {
+                if inside { waitingForPointerEntry = false }
+                else { leftAt = nil; break }
+            }
             // Always shrinks back when the pointer leaves, whatever is showing; only a voice note
             // being recorded or waiting for «¿Lo apunto así?» keeps it open. While you are typing
             // it waits a little longer, so a slip of the mouse does not lose the field.
@@ -563,7 +537,7 @@ final class NotchController {
         // Closed: the bird in the right wing. Open: the bird icon at the top left of the panel.
         let birdCenter = vm.isOpen
             ? NSPoint(x: notchRect.midX - vm.panelSize.width / 2 + 20 + 22, y: screen.frame.maxY - 36)
-            : NSPoint(x: notchRect.maxX + vm.wing / 2, y: notchRect.midY)
+            : NSPoint(x: closedBirdRect.midX, y: closedBirdRect.midY)
         let dx = (mouse.x - birdCenter.x) / 400
         let dy = (birdCenter.y - mouse.y) / 300
         let look = CGSize(width: max(-1, min(1, dx)), height: max(-1, min(1, dy)))
