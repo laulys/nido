@@ -10,7 +10,10 @@ enum DesignPreview {
     static var isDemo: Bool {
         CommandLine.arguments.contains("--design-demo") || Bundle.main.bundleIdentifier == "app.nido.designreview"
     }
-    static var isActive: Bool { isDemo || CommandLine.arguments.contains("--design-preview") }
+    static var isActive: Bool {
+        isDemo || CommandLine.arguments.contains("--design-preview")
+            || CommandLine.arguments.contains("--app-icon")
+    }
 
     static let calendar: Calendar = {
         var value = Calendar(identifier: .gregorian)
@@ -86,6 +89,9 @@ enum DesignPreview {
 
     /// Only the command-line process is exited by AppDelegate. This never addresses another app.
     @MainActor static func runIfRequested() -> Int32? {
+        if CommandLine.arguments.contains("--app-icon") {
+            return AppIconExport.run()
+        }
         guard CommandLine.arguments.contains("--design-preview") else { return nil }
         let args = CommandLine.arguments
         guard let i = args.firstIndex(of: "--design-preview"), i + 1 < args.count,

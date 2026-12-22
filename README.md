@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="Resources/Icon/nido-1024.png" width="120" alt="Icono de Nido">
+  <img src="Resources/Icon/nido-1024.png" width="120" alt="Icono de Nido: el muñequito del notch, blanco roto y granulado sobre carbón">
 </p>
 
 <h1 align="center">Nido</h1>
@@ -48,7 +48,7 @@ Los GIF de la versión anterior se conservan en desplegables como archivo de fun
 
 El acceso permanece en el borde superior de la pantalla. **Haz clic en el personaje para abrir el espacio de trabajo.** Pasar el puntero o arrastrar algo por el notch cerrado no lo abre. Para añadir contenido, abre primero el panel y arrástralo sobre él. El temporizador de foco y los avisos también usan esta superficie.
 
-El pájaro se conserva en reposo: sus ojos siguen el cursor y los ojos abiertos o cerrados indican si el Mac permanece despierto. La N compacta identifica la cabecera del panel abierto. El cambio a clic explícito responde a las aperturas involuntarias que Laura observó al rozar el notch; se recoge en el [historial](docs/history.md).
+El muñequito acompaña al notch en reposo y también identifica el icono de la app: sus ojos siguen el cursor y los ojos abiertos o cerrados indican si el Mac permanece despierto. La N compacta identifica la cabecera del panel abierto. El cambio a clic explícito responde a las aperturas involuntarias que Laura observó al rozar el notch; se recoge en el [historial](docs/history.md).
 
 ## Espacio: tu día en cinco tarjetas
 
